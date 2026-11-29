@@ -18,7 +18,11 @@ import {
   BookOpen,
   Lightbulb,
   Check,
-  BarChart3
+  BarChart3,
+  AlertTriangle,
+  Code2,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 
 /**
@@ -52,7 +56,8 @@ export function TopicMediaPanel({
 }) {
   const [activeEmbedUrl, setActiveEmbedUrl] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [quizDisplayMode, setQuizDisplayMode] = useState('single'); // 'single' | 'list'
+  const [quizDisplayMode, setQuizDisplayMode] = useState('single'); // 'single' | 'list' | 'summary'
+  const [showDeepDive, setShowDeepDive] = useState(true);
 
   const conteudo = topic?.conteudo || null;
   const videos = topic?.videos || [];
@@ -152,6 +157,86 @@ export function TopicMediaPanel({
               </div>
             ))}
           </div>
+
+          {conteudo.aprofundamento && (
+            <div className="aprofundamento-wrapper">
+              <button
+                type="button"
+                className="aprofundamento-toggle-header"
+                onClick={() => setShowDeepDive(v => !v)}
+              >
+                <span className="aprofundamento-title-row">
+                  <Layers size={16} />
+                  <span>{conteudo.aprofundamento.titulo || 'Aprofundamento Completo para Prova'}</span>
+                </span>
+                <span className="aprofundamento-chevron">
+                  {showDeepDive ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                </span>
+              </button>
+
+              {showDeepDive && (
+                <div className="aprofundamento-body fade-in">
+                  {conteudo.aprofundamento.blocos?.map((bloco, bIdx) => (
+                    <div key={bIdx} className="aprofundamento-block-card">
+                      <h6>{bloco.subtitulo}</h6>
+                      {bloco.texto && <p className="aprofundamento-text">{bloco.texto}</p>}
+
+                      {bloco.tabela && Array.isArray(bloco.tabela.colunas) && Array.isArray(bloco.tabela.linhas) && (
+                        <div className="aprofundamento-table-wrap">
+                          <table className="aprofundamento-table">
+                            <thead>
+                              <tr>
+                                {bloco.tabela.colunas.map((col, cIdx) => (
+                                  <th key={cIdx}>{col}</th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {bloco.tabela.linhas.map((linha, rIdx) => (
+                                <tr key={rIdx}>
+                                  {linha.map((cel, cellIdx) => (
+                                    <td key={cellIdx}>{cel}</td>
+                                  ))}
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+
+                      {Array.isArray(bloco.exemplos) && bloco.exemplos.length > 0 && (
+                        <div className="aprofundamento-exemplos">
+                          <div className="aprofundamento-ex-head">
+                            <Code2 size={14} />
+                            <span>Aplicação / Exemplos Práticos</span>
+                          </div>
+                          <ul>
+                            {bloco.exemplos.map((ex, eIdx) => (
+                              <li key={eIdx}>{ex}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+
+                  {Array.isArray(conteudo.aprofundamento.pegadinhas) && conteudo.aprofundamento.pegadinhas.length > 0 && (
+                    <div className="aprofundamento-pegadinhas">
+                      <div className="aprofundamento-peg-head">
+                        <AlertTriangle size={15} />
+                        <strong>Pegadinhas Clássicas e Pontos de Atenção</strong>
+                      </div>
+                      <ul>
+                        {conteudo.aprofundamento.pegadinhas.map((peg, pIdx) => (
+                          <li key={pIdx}>{peg}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {conteudo.dica_banca && (
             <div className="conteudo-dica-box">
@@ -1304,6 +1389,174 @@ export function TopicMediaPanel({
         .conteudo-cta-footer {
           display: flex;
           justify-content: flex-end;
+        }
+
+        /* Aprofundamento Detalhado */
+        .aprofundamento-wrapper {
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          overflow: hidden;
+        }
+
+        .aprofundamento-toggle-header {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem;
+          padding: 0.85rem 1.15rem;
+          background: rgba(59, 130, 246, 0.08);
+          border: none;
+          border-bottom: 1px solid var(--border-light);
+          color: var(--brand-primary);
+          font-size: 0.92rem;
+          font-weight: 700;
+          cursor: pointer;
+          text-align: left;
+        }
+
+        .aprofundamento-toggle-header:hover {
+          background: rgba(59, 130, 246, 0.14);
+        }
+
+        .aprofundamento-title-row {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+
+        .aprofundamento-chevron {
+          display: flex;
+          align-items: center;
+          color: var(--text-secondary);
+        }
+
+        .aprofundamento-body {
+          padding: 1rem 1.15rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .aprofundamento-block-card {
+          background: var(--bg-tertiary);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          padding: 0.95rem 1.05rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.7rem;
+        }
+
+        .aprofundamento-block-card h6 {
+          margin: 0;
+          font-size: 0.9rem;
+          font-weight: 700;
+          color: var(--text-primary);
+        }
+
+        .aprofundamento-text {
+          margin: 0;
+          font-size: 0.85rem;
+          line-height: 1.6;
+          color: var(--text-primary);
+          white-space: pre-line;
+        }
+
+        .aprofundamento-table-wrap {
+          width: 100%;
+          overflow-x: auto;
+        }
+
+        .aprofundamento-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 0.8rem;
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+        }
+
+        .aprofundamento-table th,
+        .aprofundamento-table td {
+          padding: 0.5rem 0.65rem;
+          border: 1px solid var(--border-light);
+          text-align: left;
+          vertical-align: top;
+          line-height: 1.45;
+        }
+
+        .aprofundamento-table th {
+          background: rgba(59, 130, 246, 0.1);
+          color: var(--text-primary);
+          font-weight: 700;
+        }
+
+        .aprofundamento-table td {
+          color: var(--text-secondary);
+        }
+
+        .aprofundamento-exemplos {
+          background: var(--bg-secondary);
+          border-left: 3px solid var(--brand-primary);
+          border-radius: var(--radius-sm);
+          padding: 0.7rem 0.9rem;
+        }
+
+        .aprofundamento-ex-head {
+          display: flex;
+          align-items: center;
+          gap: 0.35rem;
+          font-size: 0.79rem;
+          font-weight: 700;
+          color: var(--brand-primary);
+          margin-bottom: 0.4rem;
+        }
+
+        .aprofundamento-exemplos ul {
+          margin: 0;
+          padding-left: 1.1rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.35rem;
+        }
+
+        .aprofundamento-exemplos li {
+          font-size: 0.82rem;
+          line-height: 1.5;
+          color: var(--text-primary);
+          white-space: pre-line;
+        }
+
+        .aprofundamento-pegadinhas {
+          background: rgba(239, 68, 68, 0.08);
+          border: 1px solid rgba(239, 68, 68, 0.3);
+          border-radius: var(--radius-sm);
+          padding: 0.85rem 1rem;
+        }
+
+        .aprofundamento-peg-head {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+          color: #dc2626;
+          font-size: 0.85rem;
+          margin-bottom: 0.45rem;
+        }
+
+        .aprofundamento-pegadinhas ul {
+          margin: 0;
+          padding-left: 1.15rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.35rem;
+        }
+
+        .aprofundamento-pegadinhas li {
+          font-size: 0.83rem;
+          line-height: 1.5;
+          color: var(--text-primary);
         }
       `}</style>
     </div>
