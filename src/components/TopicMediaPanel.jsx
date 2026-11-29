@@ -258,7 +258,7 @@ export function TopicMediaPanel({
           <div className="videos-tip-footer">
             <BookOpen size={16} className="tip-icon" />
             <span>
-              <strong>Dica de Estudo:</strong> Assista aos vídeos e playlists recomendados para consolidar a teoria deste assunto, e em seguida teste sua fixação respondendo às 15 questões inéditas elaboradas para este tópico!
+              <strong>Dica de Estudo:</strong> Assista aos vídeos e playlists recomendados para consolidar a teoria deste assunto, e em seguida teste sua fixação respondendo às {questoes.length} questões elaboradas para este tópico!
             </span>
           </div>
         </div>

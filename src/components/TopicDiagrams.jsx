@@ -309,5 +309,169 @@ export function TopicDiagram({ type }) {
     );
   }
 
+  if (type === 'osi_tcpip') {
+    return (
+      <div className="diagram-card">
+        <div className="diagram-title">Diagrama: Modelo OSI (7 Camadas) vs. Arquitetura TCP/IP (4 Camadas) & Protocolos</div>
+        <svg viewBox="0 0 760 270" className="topic-svg" role="img" aria-label="OSI vs TCP/IP">
+          <text x="165" y="22" textAnchor="middle" fill="#3b82f6" fontWeight="700" fontSize="13">Modelo OSI (7 Camadas)</text>
+          <text x="530" y="22" textAnchor="middle" fill="#10b981" fontWeight="700" fontSize="13">TCP/IP (4 Camadas) & Principais Protocolos</text>
+
+          {/* Camadas 7,6,5 -> Aplicacao */}
+          <rect x="30" y="34" width="270" height="26" rx="5" fill="rgba(59, 130, 246, 0.14)" stroke="#3b82f6" />
+          <text x="165" y="51" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="600">7. Aplicação</text>
+          <rect x="30" y="64" width="270" height="26" rx="5" fill="rgba(59, 130, 246, 0.12)" stroke="#3b82f6" />
+          <text x="165" y="81" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="600">6. Apresentação (Criptografia / Formato)</text>
+          <rect x="30" y="94" width="270" height="26" rx="5" fill="rgba(59, 130, 246, 0.10)" stroke="#3b82f6" />
+          <text x="165" y="111" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="600">5. Sessão (Controle de Diálogo)</text>
+
+          <rect x="330" y="34" width="400" height="86" rx="8" fill="rgba(16, 185, 129, 0.12)" stroke="#10b981" strokeWidth="1.5" />
+          <text x="530" y="60" textAnchor="middle" fill="#10b981" fontWeight="700" fontSize="12.5">4. Aplicação (TCP/IP)</text>
+          <text x="530" y="80" textAnchor="middle" fill="var(--text-primary)" fontSize="11">HTTP(80) • HTTPS(443) • DNS(53) • DHCP(67/68)</text>
+          <text x="530" y="98" textAnchor="middle" fill="var(--text-muted)" fontSize="10.5">SMTP(25/587) • IMAP(143/993) • LDAP(389) • SNMP(161/162) • SSH(22)</text>
+
+          {/* Camada 4 -> Transporte */}
+          <rect x="30" y="128" width="270" height="32" rx="5" fill="rgba(139, 92, 246, 0.14)" stroke="#8b5cf6" />
+          <text x="165" y="148" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="600">4. Transporte (Segmentos / Datagramas)</text>
+          <rect x="330" y="128" width="400" height="32" rx="6" fill="rgba(139, 92, 246, 0.14)" stroke="#8b5cf6" strokeWidth="1.5" />
+          <text x="530" y="148" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="600">3. Transporte: TCP (Confiável / Conexão) • UDP (Rápido / Sem conexão)</text>
+
+          {/* Camada 3 -> Internet */}
+          <rect x="30" y="168" width="270" height="32" rx="5" fill="rgba(245, 158, 11, 0.14)" stroke="#f59e0b" />
+          <text x="165" y="188" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="600">3. Rede (Pacotes / Roteamento • Roteador)</text>
+          <rect x="330" y="168" width="400" height="32" rx="6" fill="rgba(245, 158, 11, 0.14)" stroke="#f59e0b" strokeWidth="1.5" />
+          <text x="530" y="188" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="600">2. Internet: IPv4 / IPv6 • ICMP (ping) • IPsec • NAT</text>
+
+          {/* Camadas 2,1 -> Acesso a Rede */}
+          <rect x="30" y="208" width="270" height="24" rx="5" fill="rgba(239, 68, 68, 0.12)" stroke="#ef4444" />
+          <text x="165" y="224" textAnchor="middle" fill="var(--text-primary)" fontSize="10.5" fontWeight="600">2. Enlace (Quadros / MAC • Switch L2 / VLAN)</text>
+          <rect x="30" y="236" width="270" height="24" rx="5" fill="rgba(239, 68, 68, 0.10)" stroke="#ef4444" />
+          <text x="165" y="252" textAnchor="middle" fill="var(--text-primary)" fontSize="10.5" fontWeight="600">1. Física (Bits / Cabos / Sinais • Hub / Repetidor)</text>
+          <rect x="330" y="208" width="400" height="52" rx="6" fill="rgba(239, 68, 68, 0.12)" stroke="#ef4444" strokeWidth="1.5" />
+          <text x="530" y="230" textAnchor="middle" fill="var(--text-primary)" fontSize="11" fontWeight="600">1. Acesso à Rede (Interface Física + Enlace)</text>
+          <text x="530" y="248" textAnchor="middle" fill="var(--text-muted)" fontSize="10.5">Ethernet (802.3 / CSMA/CD) • Wi-Fi (802.11) • ARP • PPP</text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (type === 'seguranca_cripto') {
+    return (
+      <div className="diagram-card">
+        <div className="diagram-title">Diagrama: Criptografia Simétrica vs. Assimétrica e Assinatura Digital</div>
+        <svg viewBox="0 0 760 220" className="topic-svg" role="img" aria-label="Criptografia e Assinatura Digital">
+          <rect x="20" y="20" width="350" height="180" rx="10" fill="rgba(59, 130, 246, 0.08)" stroke="#3b82f6" strokeWidth="2" />
+          <text x="195" y="46" textAnchor="middle" fill="#3b82f6" fontWeight="700" fontSize="13">Criptografia Simétrica vs. Assimétrica</text>
+          <text x="38" y="74" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">Simétrica (Chave Única/Secreta):</tspan></text>
+          <text x="38" y="92" fill="var(--text-muted)" fontSize="10.5">Mesma chave cifra e decifra • Muito rápida (AES, ChaCha20)</text>
+          <text x="38" y="108" fill="var(--text-muted)" fontSize="10.5">Desafio: distribuição segura da chave compartilhada</text>
+          <text x="38" y="138" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">Assimétrica (Par de Chaves: Pública + Privada):</tspan></text>
+          <text x="38" y="156" fill="var(--text-muted)" fontSize="10.5">Confidencialidade: cifra com PÚBLICA do destinatário,</text>
+          <text x="38" y="172" fill="var(--text-muted)" fontSize="10.5">decifra apenas com PRIVADA dele (RSA, ECC)</text>
+
+          <rect x="390" y="20" width="350" height="180" rx="10" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" strokeWidth="2" />
+          <text x="565" y="46" textAnchor="middle" fill="#10b981" fontWeight="700" fontSize="13">Assinatura Digital (Hash + Chave Privada)</text>
+          <text x="408" y="74" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">1. Resumo (Hash SHA-256):</tspan> garante INTEGRIDADE</text>
+          <text x="408" y="92" fill="var(--text-muted)" fontSize="10.5">Função unidirecional de tamanho fixo (sem volta)</text>
+          <text x="408" y="120" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">2. Cifragem do Hash com PRIVADA do remetente:</tspan></text>
+          <text x="408" y="138" fill="var(--text-muted)" fontSize="10.5">Qualquer um valida com a PÚBLICA do remetente</text>
+          <text x="408" y="164" fill="#10b981" fontWeight="700" fontSize="11">Garante: Autenticidade + Integridade + Não Repúdio</text>
+          <text x="408" y="182" fill="var(--text-muted)" fontSize="10.5">(Obs.: Assinatura sozinha NÃO garante Confidencialidade!)</text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (type === 'banco_dados') {
+    return (
+      <div className="diagram-card">
+        <div className="diagram-title">Diagrama: Normalização (1FN, 2FN, 3FN) e Subconjuntos SQL</div>
+        <svg viewBox="0 0 760 220" className="topic-svg" role="img" aria-label="Normalização e SQL">
+          <rect x="20" y="20" width="350" height="180" rx="10" fill="rgba(139, 92, 246, 0.08)" stroke="#8b5cf6" strokeWidth="2" />
+          <text x="195" y="46" textAnchor="middle" fill="#8b5cf6" fontWeight="700" fontSize="13">Formas Normais (Modelo Relacional)</text>
+          <text x="38" y="76" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">1FN (Primeira Forma Normal):</tspan></text>
+          <text x="38" y="94" fill="var(--text-muted)" fontSize="10.5">Apenas valores ATÔMICOS (sem atributos multivalorados/listas)</text>
+          <text x="38" y="120" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">2FN (Segunda Forma Normal):</tspan></text>
+          <text x="38" y="138" fill="var(--text-muted)" fontSize="10.5">Estar na 1FN + eliminar dependências PARCIAIS da PK composta</text>
+          <text x="38" y="164" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">3FN (Terceira Forma Normal):</tspan></text>
+          <text x="38" y="182" fill="var(--text-muted)" fontSize="10.5">Estar na 2FN + eliminar dependências TRANSITIVAS entre não-chaves</text>
+
+          <rect x="390" y="20" width="350" height="180" rx="10" fill="rgba(59, 130, 246, 0.08)" stroke="#3b82f6" strokeWidth="2" />
+          <text x="565" y="46" textAnchor="middle" fill="#3b82f6" fontWeight="700" fontSize="13">Subconjuntos da Linguagem SQL</text>
+          <text x="408" y="76" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">DDL (Definição):</tspan> CREATE, ALTER, DROP, TRUNCATE</text>
+          <text x="408" y="104" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">DML (Manipulação):</tspan> INSERT, UPDATE, DELETE</text>
+          <text x="408" y="132" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">DQL (Consulta):</tspan> SELECT (FROM, WHERE, GROUP BY, HAVING)</text>
+          <text x="408" y="160" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">DCL (Controle):</tspan> GRANT, REVOKE</text>
+          <text x="408" y="186" fill="var(--text-primary)" fontSize="11.5"><tspan fontWeight="700">TCL (Transação):</tspan> BEGIN, COMMIT, ROLLBACK, SAVEPOINT</text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (type === 'dev_ciclo_git') {
+    return (
+      <div className="diagram-card">
+        <div className="diagram-title">Diagrama: Fluxo Git (Áreas de Trabalho) e Ágil (Scrum vs. Kanban)</div>
+        <svg viewBox="0 0 760 210" className="topic-svg" role="img" aria-label="Fluxo Git e Metodologias Ágeis">
+          <rect x="20" y="20" width="720" height="90" rx="10" fill="rgba(59, 130, 246, 0.08)" stroke="#3b82f6" strokeWidth="1.5" />
+          <text x="380" y="42" textAnchor="middle" fill="#3b82f6" fontWeight="700" fontSize="12.5">Fluxo de Estados no Controle de Versão Git</text>
+          <rect x="40" y="56" width="145" height="40" rx="6" fill="var(--bg-secondary)" stroke="#60a5fa" />
+          <text x="112" y="74" textAnchor="middle" fill="var(--text-primary)" fontWeight="700" fontSize="11">Working Directory</text>
+          <text x="112" y="88" textAnchor="middle" fill="var(--text-muted)" fontSize="10">Arquivos editados</text>
+          <text x="205" y="74" textAnchor="middle" fill="#10b981" fontWeight="700" fontSize="10">git add</text>
+          <line x1="185" y1="78" x2="225" y2="78" stroke="#10b981" strokeWidth="2" />
+          <rect x="225" y="56" width="145" height="40" rx="6" fill="var(--bg-secondary)" stroke="#60a5fa" />
+          <text x="297" y="74" textAnchor="middle" fill="var(--text-primary)" fontWeight="700" fontSize="11">Staging Area</text>
+          <text x="297" y="88" textAnchor="middle" fill="var(--text-muted)" fontSize="10">Index preparado</text>
+          <text x="395" y="74" textAnchor="middle" fill="#10b981" fontWeight="700" fontSize="10">git commit</text>
+          <line x1="370" y1="78" x2="420" y2="78" stroke="#10b981" strokeWidth="2" />
+          <rect x="420" y="56" width="145" height="40" rx="6" fill="var(--bg-secondary)" stroke="#60a5fa" />
+          <text x="492" y="74" textAnchor="middle" fill="var(--text-primary)" fontWeight="700" fontSize="11">Local Repository</text>
+          <text x="492" y="88" textAnchor="middle" fill="var(--text-muted)" fontSize="10">Histórico (.git)</text>
+          <text x="588" y="74" textAnchor="middle" fill="#3b82f6" fontWeight="700" fontSize="10">git push</text>
+          <line x1="565" y1="78" x2="610" y2="78" stroke="#3b82f6" strokeWidth="2" />
+          <rect x="610" y="56" width="115" height="40" rx="6" fill="var(--bg-secondary)" stroke="#10b981" />
+          <text x="667" y="74" textAnchor="middle" fill="var(--text-primary)" fontWeight="700" fontSize="11">Remote (GitHub)</text>
+          <text x="667" y="88" textAnchor="middle" fill="var(--text-muted)" fontSize="10">git pull / fetch</text>
+
+          <rect x="20" y="125" width="350" height="72" rx="10" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" />
+          <text x="195" y="147" textAnchor="middle" fill="#10b981" fontWeight="700" fontSize="12">Scrum (Iterativo por Sprints fixos)</text>
+          <text x="195" y="166" textAnchor="middle" fill="var(--text-primary)" fontSize="10.5">Papéis: Product Owner, Scrum Master, Developers</text>
+          <text x="195" y="182" textAnchor="middle" fill="var(--text-muted)" fontSize="10">Eventos: Sprint, Planning, Daily, Review, Retrospective</text>
+
+          <rect x="390" y="125" width="350" height="72" rx="10" fill="rgba(245, 158, 11, 0.08)" stroke="#f59e0b" />
+          <text x="565" y="147" textAnchor="middle" fill="#f59e0b" fontWeight="700" fontSize="12">Kanban (Fluxo Contínuo)</text>
+          <text x="565" y="166" textAnchor="middle" fill="var(--text-primary)" fontSize="10.5">Sem Sprints obrigatórios • Visualização de fluxo em colunas</text>
+          <text x="565" y="182" textAnchor="middle" fill="var(--text-muted)" fontSize="10">Foco: Limite de WIP (Work in Progress) e Lead/Cycle Time</text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (type === 'etica_adm_principios') {
+    return (
+      <div className="diagram-card">
+        <div className="diagram-title">Diagrama: Princípios Constitucionais (LIMPE) e Prazos da LAI</div>
+        <svg viewBox="0 0 760 200" className="topic-svg" role="img" aria-label="Princípios da Administração Pública e LAI">
+          <rect x="20" y="20" width="350" height="160" rx="10" fill="rgba(59, 130, 246, 0.08)" stroke="#3b82f6" strokeWidth="2" />
+          <text x="195" y="45" textAnchor="middle" fill="#3b82f6" fontWeight="700" fontSize="13">Art. 37 da CF/88 — L.I.M.P.E.</text>
+          <text x="38" y="72" fill="var(--text-primary)" fontSize="11"><tspan fontWeight="700">L - Legalidade:</tspan> só faz o que a lei autoriza/determina</text>
+          <text x="38" y="94" fill="var(--text-primary)" fontSize="11"><tspan fontWeight="700">I - Impessoalidade:</tspan> finalidade pública, sem promoção pessoal</text>
+          <text x="38" y="116" fill="var(--text-primary)" fontSize="11"><tspan fontWeight="700">M - Moralidade:</tspan> probidade, ética, boa-fé e lealdade</text>
+          <text x="38" y="138" fill="var(--text-primary)" fontSize="11"><tspan fontWeight="700">P - Publicidade:</tspan> transparência como regra (sigilo é exceção)</text>
+          <text x="38" y="160" fill="var(--text-primary)" fontSize="11"><tspan fontWeight="700">E - Eficiência:</tspan> inserida pela EC 19/1998 (produtividade)</text>
+
+          <rect x="390" y="20" width="350" height="160" rx="10" fill="rgba(16, 185, 129, 0.08)" stroke="#10b981" strokeWidth="2" />
+          <text x="565" y="45" textAnchor="middle" fill="#10b981" fontWeight="700" fontSize="13">Lei de Acesso à Informação (Lei 12.527/11)</text>
+          <text x="408" y="72" fill="var(--text-primary)" fontSize="11"><tspan fontWeight="700">Resposta a Pedido:</tspan> imediato ou até 20 dias (+10 dias)</text>
+          <text x="408" y="94" fill="var(--text-primary)" fontSize="11"><tspan fontWeight="700">Recurso contra negativa:</tspan> 10 dias</text>
+          <text x="408" y="118" fill="var(--text-primary)" fontSize="11"><tspan fontWeight="700">Classificação de Sigilo (Prazos Máximos):</tspan></text>
+          <text x="408" y="138" fill="var(--text-muted)" fontSize="11">• Ultrassecreta: 25 anos  |  Secreta: 15 anos  |  Reservada: 5 anos</text>
+          <text x="408" y="160" fill="var(--text-muted)" fontSize="11">• Informação pessoal (intimidade): até 100 anos</text>
+        </svg>
+      </div>
+    );
+  }
+
   return null;
 }

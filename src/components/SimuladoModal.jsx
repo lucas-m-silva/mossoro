@@ -96,7 +96,7 @@ export function SimuladoModal({ initialMode = 'caderno_1', onClose }) {
         const parsed = JSON.parse(saved);
         return parsed.answers || {};
       }
-    } catch (e) {}
+    } catch (e) { }
     return {};
   });
 
@@ -112,7 +112,7 @@ export function SimuladoModal({ initialMode = 'caderno_1', onClose }) {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers }));
-    } catch (e) {}
+    } catch (e) { }
   }, [answers]);
 
   // Close with Escape key
@@ -381,8 +381,8 @@ export function SimuladoModal({ initialMode = 'caderno_1', onClose }) {
                     {stats.answered < 40
                       ? `Parcial (${stats.answered}/40 respondidas)`
                       : stats.approved
-                      ? 'APROVADO nos critérios do Edital (Item 11.3)'
-                      : 'Abaixo do mínimo exigido no Edital (Item 11.3)'}
+                        ? 'APROVADO nos critérios do Edital (Item 11.3)'
+                        : 'Abaixo do mínimo exigido no Edital (Item 11.3)'}
                   </span>
                   <h2>{activeExam.titulo}</h2>
                   <p className="sim-report-sub">
@@ -565,133 +565,133 @@ export function SimuladoModal({ initialMode = 'caderno_1', onClose }) {
                   ))}
                 </div>
 
-                <div className="sim-mode-toggle-group">
-                  <button
-                    type="button"
-                    className={`sim-btn-mode-toggle ${viewMode === 'single' ? 'active' : ''}`}
-                    onClick={() => setViewMode('single')}
-                  >
-                    <Eye size={14} />
-                    <span>Uma por Vez</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`sim-btn-mode-toggle ${viewMode === 'list' ? 'active' : ''}`}
-                    onClick={() => setViewMode('list')}
-                  >
-                    <ListChecks size={14} />
-                    <span>Lista ({filteredQuestions.length})</span>
-                  </button>
+                  <div className="sim-mode-toggle-group">
+                    <button
+                      type="button"
+                      className={`sim-btn-mode-toggle ${viewMode === 'single' ? 'active' : ''}`}
+                      onClick={() => setViewMode('single')}
+                    >
+                      <Eye size={14} />
+                      <span>Uma por Vez</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`sim-btn-mode-toggle ${viewMode === 'list' ? 'active' : ''}`}
+                      onClick={() => setViewMode('list')}
+                    >
+                      <ListChecks size={14} />
+                      <span>Lista ({filteredQuestions.length})</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              {/* 1..40 Question Grid Navigator */}
-              <div className="sim-nav-grid">
-                {filteredQuestions.map((q, idx) => {
-                  const ans = examAnswers[q.id];
-                  const isRight = ans && ans.toUpperCase() === q.gabarito.toUpperCase();
-                  const isCurrent = viewMode === 'single' && currentIdx === idx;
-                  return (
-                    <button
-                      key={q.id}
-                      type="button"
-                      className={`sim-nav-pill ${isCurrent ? 'current' : ''} ${ans ? (isRight ? 'correct' : 'incorrect') : ''}`}
-                      onClick={() => {
-                        setCurrentIdx(idx);
-                        if (viewMode === 'list') {
-                          const el = document.getElementById(`sim-q-${q.id}`);
-                          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }
-                      }}
-                      title={`Questão ${q.numero} (${DISCIPLINE_SHORT[q.disciplinaId]})`}
-                    >
-                      {String(q.numero).padStart(2, '0')}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* SINGLE QUESTION VIEW */}
-              {viewMode === 'single' && currentQ && (
-                <div className="sim-single-wrap fade-in">
-                  <SimuladoQuestionCard
-                    question={currentQ}
-                    userAnswer={examAnswers[currentQ.id]}
-                    onSelectOption={handleSelectOption}
-                    showTextoBase={showTextoBase}
-                    onToggleTextoBase={() => setShowTextoBase(v => !v)}
-                  />
-
-                  <div className="sim-single-footer">
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-sm"
-                      disabled={currentIdx === 0}
-                      onClick={() => setCurrentIdx(i => Math.max(0, i - 1))}
-                    >
-                      <ChevronLeft size={16} />
-                      <span>Anterior</span>
-                    </button>
-
-                    <span className="sim-counter">
-                      Questão {currentIdx + 1} de {filteredQuestions.length}
-                    </span>
-
-                    {currentIdx < filteredQuestions.length - 1 ? (
+                {/* 1..40 Question Grid Navigator */}
+                <div className="sim-nav-grid">
+                  {filteredQuestions.map((q, idx) => {
+                    const ans = examAnswers[q.id];
+                    const isRight = ans && ans.toUpperCase() === q.gabarito.toUpperCase();
+                    const isCurrent = viewMode === 'single' && currentIdx === idx;
+                    return (
                       <button
+                        key={q.id}
                         type="button"
-                        className="btn btn-primary btn-sm"
-                        onClick={() => setCurrentIdx(i => Math.min(filteredQuestions.length - 1, i + 1))}
+                        className={`sim-nav-pill ${isCurrent ? 'current' : ''} ${ans ? (isRight ? 'correct' : 'incorrect') : ''}`}
+                        onClick={() => {
+                          setCurrentIdx(idx);
+                          if (viewMode === 'list') {
+                            const el = document.getElementById(`sim-q-${q.id}`);
+                            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }
+                        }}
+                        title={`Questão ${q.numero} (${DISCIPLINE_SHORT[q.disciplinaId]})`}
                       >
-                        <span>Próxima</span>
-                        <ChevronRight size={16} />
+                        {String(q.numero).padStart(2, '0')}
                       </button>
-                    ) : (
+                    );
+                  })}
+                </div>
+
+                {/* SINGLE QUESTION VIEW */}
+                {viewMode === 'single' && currentQ && (
+                  <div className="sim-single-wrap fade-in">
+                    <SimuladoQuestionCard
+                      question={currentQ}
+                      userAnswer={examAnswers[currentQ.id]}
+                      onSelectOption={handleSelectOption}
+                      showTextoBase={showTextoBase}
+                      onToggleTextoBase={() => setShowTextoBase(v => !v)}
+                    />
+
+                    <div className="sim-single-footer">
                       <button
                         type="button"
-                        className="btn btn-primary btn-sm"
+                        className="btn btn-secondary btn-sm"
+                        disabled={currentIdx === 0}
+                        onClick={() => setCurrentIdx(i => Math.max(0, i - 1))}
+                      >
+                        <ChevronLeft size={16} />
+                        <span>Anterior</span>
+                      </button>
+
+                      <span className="sim-counter">
+                        Questão {currentIdx + 1} de {filteredQuestions.length}
+                      </span>
+
+                      {currentIdx < filteredQuestions.length - 1 ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => setCurrentIdx(i => Math.min(filteredQuestions.length - 1, i + 1))}
+                        >
+                          <span>Próxima</span>
+                          <ChevronRight size={16} />
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => setViewMode('report')}
+                        >
+                          <BarChart3 size={16} />
+                          <span>Finalizar & Ver Resultado</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* FULL LIST VIEW */}
+                {viewMode === 'list' && (
+                  <div className="sim-list-wrap">
+                    {filteredQuestions.map(q => (
+                      <div key={q.id} id={`sim-q-${q.id}`}>
+                        <SimuladoQuestionCard
+                          question={q}
+                          userAnswer={examAnswers[q.id]}
+                          onSelectOption={handleSelectOption}
+                          showTextoBase={showTextoBase}
+                          onToggleTextoBase={() => setShowTextoBase(v => !v)}
+                        />
+                      </div>
+                    ))}
+                    <div className="sim-list-end">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
                         onClick={() => setViewMode('report')}
                       >
-                        <BarChart3 size={16} />
-                        <span>Finalizar & Ver Resultado</span>
+                        <BarChart3 size={18} />
+                        <span>Ver Resultado Final (Acertos, Erros e Nota)</span>
                       </button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* FULL LIST VIEW */}
-              {viewMode === 'list' && (
-                <div className="sim-list-wrap">
-                  {filteredQuestions.map(q => (
-                    <div key={q.id} id={`sim-q-${q.id}`}>
-                      <SimuladoQuestionCard
-                        question={q}
-                        userAnswer={examAnswers[q.id]}
-                        onSelectOption={handleSelectOption}
-                        showTextoBase={showTextoBase}
-                        onToggleTextoBase={() => setShowTextoBase(v => !v)}
-                      />
                     </div>
-                  ))}
-                  <div className="sim-list-end">
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => setViewMode('report')}
-                    >
-                      <BarChart3 size={18} />
-                      <span>Ver Resultado Final (Acertos, Erros e Nota)</span>
-                    </button>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
           )}
-        </div>
+            </div>
       </div>
 
-      <style>{`
+        <style>{`
         .sim-modal-backdrop {
           position: fixed;
           inset: 0;
@@ -1394,126 +1394,126 @@ export function SimuladoModal({ initialMode = 'caderno_1', onClose }) {
           line-height: 1.5;
         }
       `}</style>
-    </div>,
-    document.body
-  );
+      </div>,
+      document.body
+      );
 }
 
-function SimuladoQuestionCard({
-  question,
-  userAnswer,
-  onSelectOption,
-  showTextoBase,
-  onToggleTextoBase
-}) {
+      function SimuladoQuestionCard({
+        question,
+        userAnswer,
+        onSelectOption,
+        showTextoBase,
+        onToggleTextoBase
+      }) {
   const isAnswered = !!userAnswer;
-  const isCorrect = isAnswered && userAnswer.toUpperCase() === question.gabarito.toUpperCase();
-  const options = ['A', 'B', 'C', 'D', 'E'];
+      const isCorrect = isAnswered && userAnswer.toUpperCase() === question.gabarito.toUpperCase();
+      const options = ['A', 'B', 'C', 'D', 'E'];
 
-  return (
-    <div className="sim-q-card card">
-      <div className="sim-q-top">
-        <div className="sim-q-meta">
-          <span className="q-num-pill">Questão {String(question.numero).padStart(2, '0')}</span>
-          <span className="badge badge-info">{DISCIPLINE_SHORT[question.disciplinaId]}</span>
-          <span className="badge badge-secondary">Peso {question.peso.toFixed(1)}</span>
-          <span className="sim-origin-tag">{question.origem}</span>
-        </div>
+      return (
+      <div className="sim-q-card card">
+        <div className="sim-q-top">
+          <div className="sim-q-meta">
+            <span className="q-num-pill">Questão {String(question.numero).padStart(2, '0')}</span>
+            <span className="badge badge-info">{DISCIPLINE_SHORT[question.disciplinaId]}</span>
+            <span className="badge badge-secondary">Peso {question.peso.toFixed(1)}</span>
+            <span className="sim-origin-tag">{question.origem}</span>
+          </div>
 
-        <span className={`sim-status-pill ${isAnswered ? (isCorrect ? 'right' : 'wrong') : 'pending'}`}>
-          {isAnswered ? (
-            isCorrect ? (
-              <>
-                <CheckCircle2 size={13} />
-                <span>Resposta Correta</span>
-              </>
+          <span className={`sim-status-pill ${isAnswered ? (isCorrect ? 'right' : 'wrong') : 'pending'}`}>
+            {isAnswered ? (
+              isCorrect ? (
+                <>
+                  <CheckCircle2 size={13} />
+                  <span>Resposta Correta</span>
+                </>
+              ) : (
+                <>
+                  <XCircle size={13} />
+                  <span>Resposta Incorreta</span>
+                </>
+              )
             ) : (
-              <>
-                <XCircle size={13} />
-                <span>Resposta Incorreta</span>
-              </>
-            )
-          ) : (
-            'Aguardando resposta'
-          )}
-        </span>
-      </div>
-
-      <div className="sim-assunto-line">{question.assunto}</div>
-
-      {question.textoBase && (
-        <div className="sim-texto-base-box">
-          <button type="button" className="sim-texto-base-toggle" onClick={onToggleTextoBase}>
-            <span className="sim-texto-base-label">
-              <BookOpen size={15} className="text-brand" />
-              <span>Texto de apoio da prova ({showTextoBase ? 'clique para recolher' : 'clique para ler'})</span>
-            </span>
-            {showTextoBase ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </button>
-          {showTextoBase && (
-            <div className="sim-texto-base-content">{question.textoBase}</div>
-          )}
+              'Aguardando resposta'
+            )}
+          </span>
         </div>
-      )}
 
-      <div className="sim-q-enunciado">{question.enunciado}</div>
+        <div className="sim-assunto-line">{question.assunto}</div>
 
-      <div className="sim-alts-list">
-        {options.map(letter => {
-          const text = question.alternativas?.[letter];
-          if (!text) return null;
-
-          const isSelected = userAnswer?.toUpperCase() === letter;
-          const isGabarito = question.gabarito?.toUpperCase() === letter;
-
-          let cls = 'sim-alt-btn';
-          if (isAnswered) {
-            cls += ' locked';
-            if (isSelected && isCorrect) cls += ' correct-choice';
-            else if (isSelected && !isCorrect) cls += ' incorrect-choice';
-            else if (!isSelected && isGabarito && !isCorrect) cls += ' reveal-correct';
-          }
-
-          return (
-            <button
-              key={letter}
-              type="button"
-              className={cls}
-              onClick={() => onSelectOption(question.id, letter)}
-            >
-              <span className="sim-alt-letter">{letter}</span>
-              <span className="sim-alt-text">{text}</span>
+        {question.textoBase && (
+          <div className="sim-texto-base-box">
+            <button type="button" className="sim-texto-base-toggle" onClick={onToggleTextoBase}>
+              <span className="sim-texto-base-label">
+                <BookOpen size={15} className="text-brand" />
+                <span>Texto de apoio da prova ({showTextoBase ? 'clique para recolher' : 'clique para ler'})</span>
+              </span>
+              {showTextoBase ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             </button>
-          );
-        })}
-      </div>
-
-      {isAnswered && (
-        <div className={`sim-feedback-box ${isCorrect ? 'correct' : 'incorrect'} fade-in`}>
-          <div className="sim-feedback-title">
-            {isCorrect ? (
-              <>
-                <CheckCircle2 size={17} />
-                <span>Correto! Você acertou. Gabarito Oficial: Letra {question.gabarito}</span>
-              </>
-            ) : (
-              <>
-                <XCircle size={17} />
-                <span>Incorreto! Você marcou {userAnswer}, mas o Gabarito Oficial é a Letra {question.gabarito}</span>
-              </>
+            {showTextoBase && (
+              <div className="sim-texto-base-content">{question.textoBase}</div>
             )}
           </div>
-          {question.explicacao && (
-            <div className="sim-feedback-just">
-              <span className="sim-just-label">
-                <Lightbulb size={15} className="text-brand" />
-                <strong>Justificativa:</strong>
-              </span>
-              <span>{question.explicacao}</span>
-            </div>
-          )}
+        )}
+
+        <div className="sim-q-enunciado">{question.enunciado}</div>
+
+        <div className="sim-alts-list">
+          {options.map(letter => {
+            const text = question.alternativas?.[letter];
+            if (!text) return null;
+
+            const isSelected = userAnswer?.toUpperCase() === letter;
+            const isGabarito = question.gabarito?.toUpperCase() === letter;
+
+            let cls = 'sim-alt-btn';
+            if (isAnswered) {
+              cls += ' locked';
+              if (isSelected && isCorrect) cls += ' correct-choice';
+              else if (isSelected && !isCorrect) cls += ' incorrect-choice';
+              else if (!isSelected && isGabarito && !isCorrect) cls += ' reveal-correct';
+            }
+
+            return (
+              <button
+                key={letter}
+                type="button"
+                className={cls}
+                onClick={() => onSelectOption(question.id, letter)}
+              >
+                <span className="sim-alt-letter">{letter}</span>
+                <span className="sim-alt-text">{text}</span>
+              </button>
+            );
+          })}
         </div>
-      )}
-    </div>
-  );
+
+        {isAnswered && (
+          <div className={`sim-feedback-box ${isCorrect ? 'correct' : 'incorrect'} fade-in`}>
+            <div className="sim-feedback-title">
+              {isCorrect ? (
+                <>
+                  <CheckCircle2 size={17} />
+                  <span>Correto! Você acertou. Gabarito Oficial: Letra {question.gabarito}</span>
+                </>
+              ) : (
+                <>
+                  <XCircle size={17} />
+                  <span>Incorreto! Você marcou {userAnswer}, mas o Gabarito Oficial é a Letra {question.gabarito}</span>
+                </>
+              )}
+            </div>
+            {question.explicacao && (
+              <div className="sim-feedback-just">
+                <span className="sim-just-label">
+                  <Lightbulb size={15} className="text-brand" />
+                  <strong>Justificativa:</strong>
+                </span>
+                <span>{question.explicacao}</span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      );
 }

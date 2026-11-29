@@ -187,7 +187,10 @@ export function StudyTracker() {
               id: st.id,
               titulo: st.texto,
               parentTitle: t.titulo,
-              disciplineId: commonDisc.id
+              disciplineId: commonDisc.id,
+              conteudo: st.conteudo || t.conteudo || null,
+              videos: st.videos || t.videos || [],
+              questoes: st.questoes || t.questoes || []
             }));
           }
           return [{
@@ -195,7 +198,10 @@ export function StudyTracker() {
             titulo: t.titulo,
             parentTitle: t.titulo,
             descricao: t.descricao,
-            disciplineId: commonDisc.id
+            disciplineId: commonDisc.id,
+            conteudo: t.conteudo || null,
+            videos: t.videos || [],
+            questoes: t.questoes || []
           }];
         })
       });
@@ -732,6 +738,7 @@ export function StudyTracker() {
                           {expandedMediaTopic?.topicId === item.id && (
                             <div className="topic-media-wrapper fade-in">
                               <TopicMediaPanel
+                                key={item.id}
                                 topic={item}
                                 activeTab={expandedMediaTopic.tab}
                                 onChangeTab={(tab) => setExpandedMediaTopic({ topicId: item.id, tab })}
