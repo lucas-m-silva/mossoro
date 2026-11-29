@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { TopicDiagram } from './TopicDiagrams';
+import { GlossaryText, TopicGlossary } from './GlossaryText';
 import {
   Play,
   PlayCircle,
@@ -141,7 +142,7 @@ export function TopicMediaPanel({
         <div className="media-tab-content conteudo-tab-content fade-in">
           <div className="conteudo-intro-card">
             <h4>{conteudo.titulo}</h4>
-            <p>{conteudo.resumo}</p>
+            <p><GlossaryText text={conteudo.resumo} /></p>
           </div>
 
           <div className="conteudo-sections-list">
@@ -151,7 +152,7 @@ export function TopicMediaPanel({
                 {sec.diagrama && <TopicDiagram type={sec.diagrama} />}
                 <ul className="conteudo-bullets">
                   {sec.pontos?.map((pt, pIdx) => (
-                    <li key={pIdx}>{pt}</li>
+                    <li key={pIdx}><GlossaryText text={pt} /></li>
                   ))}
                 </ul>
               </div>
@@ -179,7 +180,7 @@ export function TopicMediaPanel({
                   {conteudo.aprofundamento.blocos?.map((bloco, bIdx) => (
                     <div key={bIdx} className="aprofundamento-block-card">
                       <h6>{bloco.subtitulo}</h6>
-                      {bloco.texto && <p className="aprofundamento-text">{bloco.texto}</p>}
+                      {bloco.texto && <p className="aprofundamento-text"><GlossaryText text={bloco.texto} /></p>}
 
                       {bloco.tabela && Array.isArray(bloco.tabela.colunas) && Array.isArray(bloco.tabela.linhas) && (
                         <div className="aprofundamento-table-wrap">
@@ -195,7 +196,7 @@ export function TopicMediaPanel({
                               {bloco.tabela.linhas.map((linha, rIdx) => (
                                 <tr key={rIdx}>
                                   {linha.map((cel, cellIdx) => (
-                                    <td key={cellIdx}>{cel}</td>
+                                    <td key={cellIdx}><GlossaryText text={String(cel)} /></td>
                                   ))}
                                 </tr>
                               ))}
@@ -212,7 +213,7 @@ export function TopicMediaPanel({
                           </div>
                           <ul>
                             {bloco.exemplos.map((ex, eIdx) => (
-                              <li key={eIdx}>{ex}</li>
+                              <li key={eIdx}><GlossaryText text={ex} /></li>
                             ))}
                           </ul>
                         </div>
@@ -228,7 +229,7 @@ export function TopicMediaPanel({
                       </div>
                       <ul>
                         {conteudo.aprofundamento.pegadinhas.map((peg, pIdx) => (
-                          <li key={pIdx}>{peg}</li>
+                          <li key={pIdx}><GlossaryText text={peg} /></li>
                         ))}
                       </ul>
                     </div>
@@ -244,9 +245,11 @@ export function TopicMediaPanel({
                 <Lightbulb size={16} />
                 <strong>Foco na Banca IDECAN</strong>
               </div>
-              <p>{conteudo.dica_banca}</p>
+              <p><GlossaryText text={conteudo.dica_banca} /></p>
             </div>
           )}
+
+          <TopicGlossary conteudo={conteudo} />
 
           {questoes.length > 0 && (
             <div className="conteudo-cta-footer">
@@ -1655,7 +1658,7 @@ function QuestionCard({ question, userAnswer, onSelectAnswer }) {
               <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', marginRight: '0.35rem' }}>
                 <Lightbulb size={14} /> Justificativa / Comentário:
               </strong>
-              {question.explicacao}
+              <GlossaryText text={question.explicacao} />
             </div>
           )}
         </div>
