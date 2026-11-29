@@ -17,7 +17,8 @@ import {
   ChevronRight,
   BookOpen,
   Lightbulb,
-  Check
+  Check,
+  BarChart3
 } from 'lucide-react';
 
 /**
@@ -298,12 +299,23 @@ export function TopicMediaPanel({
                 >
                   Ver Todas ({questoes.length})
                 </button>
+                <button
+                  className={`btn-mode-toggle ${quizDisplayMode === 'summary' ? 'active' : ''}`}
+                  onClick={() => setQuizDisplayMode('summary')}
+                  title="Ver resumo de acertos, erros e questões pendentes"
+                >
+                  Resumo
+                </button>
               </div>
 
               {answeredCount > 0 && (
                 <button
                   className="btn btn-secondary btn-sm"
-                  onClick={() => onResetTopicQuiz(topic.id)}
+                  onClick={() => {
+                    onResetTopicQuiz(topic.id);
+                    setCurrentQuestionIndex(0);
+                    setQuizDisplayMode('single');
+                  }}
                   title="Limpar respostas deste tópico e refazer"
                 >
                   <RotateCcw size={13} />
@@ -313,7 +325,7 @@ export function TopicMediaPanel({
             </div>
           </div>
 
-          {/* Question Navigator Pills (1 to 15) */}
+          {/* Question Navigator Pills */}
           <div className="question-nav-pills">
             {questoes.map((q, idx) => {
               const userAns = quizAnswers[q.id];
@@ -327,7 +339,9 @@ export function TopicMediaPanel({
                   className={`q-nav-pill ${isCurrent ? 'current' : ''} ${isAnswered ? (isCorrect ? 'correct' : 'incorrect') : 'unanswered'}`}
                   onClick={() => {
                     setCurrentQuestionIndex(idx);
-                    if (quizDisplayMode === 'list') {
+                    if (quizDisplayMode === 'summary') {
+                      setQuizDisplayMode('single');
+                    } else if (quizDisplayMode === 'list') {
                       const el = document.getElementById(`question-card-${q.id}`);
                       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
@@ -369,14 +383,114 @@ export function TopicMediaPanel({
                   Questão {currentQuestionIndex + 1} de {totalQuestions}
                 </span>
 
+                {currentQuestionIndex < totalQuestions - 1 ? (
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => setCurrentQuestionIndex(prev => Math.min(totalQuestions - 1, prev + 1))}
+                  >
+                    <span>Próxima</span>
+                    <ChevronRight size={16} />
+                  </button>
+                ) : (
+                  <button
+                    className="btn btn-primary btn-sm"
+                    onClick={() => setQuizDisplayMode('summary')}
+                  >
+                    <BarChart3 size={16} />
+                    <span>Finalizar & Ver Resumo</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* SUMMARY VIEW */}
+          {quizDisplayMode === 'summary' && (
+            <div className="quiz-summary-view fade-in">
+              <div className="quiz-summary-hero">
+                <div className="quiz-summary-headline">
+                  <Award size={20} className="text-brand" />
+                  <div>
+                    <h5>Resumo do Desempenho — {topic?.titulo || 'Questões de Treino'}</h5>
+                    <p>
+                      Suas respostas são salvas automaticamente na nuvem (Supabase) e no navegador para você continuar depois.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="quiz-summary-kpis">
+                  <div className="summary-kpi">
+                    <span className="kpi-num">{answeredCount}/{totalQuestions}</span>
+                    <span className="kpi-lbl">Respondidas</span>
+                  </div>
+                  <div className="summary-kpi success">
+                    <span className="kpi-num">{correctCount}</span>
+                    <span className="kpi-lbl">Acertos</span>
+                  </div>
+                  <div className="summary-kpi danger">
+                    <span className="kpi-num">{answeredCount - correctCount}</span>
+                    <span className="kpi-lbl">Erros</span>
+                  </div>
+                  <div className="summary-kpi brand">
+                    <span className="kpi-num">{accuracy}%</span>
+                    <span className="kpi-lbl">Aproveitamento</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="quiz-summary-grid">
+                {questoes.map((q, idx) => {
+                  const userAns = quizAnswers[q.id];
+                  const isAnswered = !!userAns;
+                  const isCorrect = isAnswered && userAns.toUpperCase() === q.gabarito.toUpperCase();
+                  return (
+                    <button
+                      key={q.id}
+                      type="button"
+                      className={`summary-q-chip ${isAnswered ? (isCorrect ? 'correct' : 'incorrect') : 'pending'}`}
+                      onClick={() => {
+                        setCurrentQuestionIndex(idx);
+                        setQuizDisplayMode('single');
+                      }}
+                      title={`Abrir questão ${q.numero} para revisar`}
+                    >
+                      <strong>Q{q.numero}</strong>
+                      <span>
+                        {isAnswered
+                          ? (isCorrect ? `Certo (${userAns})` : `Sua: ${userAns} | Gab: ${q.gabarito}`)
+                          : 'Pendente'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="quiz-summary-actions">
                 <button
-                  className="btn btn-primary btn-sm"
-                  disabled={currentQuestionIndex === totalQuestions - 1}
-                  onClick={() => setCurrentQuestionIndex(prev => Math.min(totalQuestions - 1, prev + 1))}
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => {
+                    setCurrentQuestionIndex(0);
+                    setQuizDisplayMode('single');
+                  }}
                 >
-                  <span>Próxima</span>
-                  <ChevronRight size={16} />
+                  <ChevronLeft size={15} />
+                  <span>Voltar às Questões</span>
                 </button>
+                {answeredCount > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      onResetTopicQuiz(topic.id);
+                      setCurrentQuestionIndex(0);
+                      setQuizDisplayMode('single');
+                    }}
+                  >
+                    <RotateCcw size={14} />
+                    <span>Refazer este Tópico</span>
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -953,6 +1067,126 @@ export function TopicMediaPanel({
           font-size: 0.85rem;
           font-weight: 600;
           color: var(--text-muted);
+        }
+
+        /* Quiz Summary View */
+        .quiz-summary-view {
+          background-color: var(--bg-secondary);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-md);
+          padding: 1.25rem;
+          display: flex;
+          flex-direction: column;
+          gap: 1.15rem;
+        }
+
+        .quiz-summary-hero {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .quiz-summary-headline {
+          display: flex;
+          align-items: flex-start;
+          gap: 0.75rem;
+        }
+
+        .quiz-summary-headline h5 {
+          margin: 0 0 0.25rem;
+          font-size: 0.98rem;
+          color: var(--text-primary);
+        }
+
+        .quiz-summary-headline p {
+          margin: 0;
+          font-size: 0.82rem;
+          color: var(--text-secondary);
+        }
+
+        .quiz-summary-kpis {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 0.65rem;
+        }
+
+        .summary-kpi {
+          background-color: var(--bg-tertiary);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          padding: 0.7rem 0.85rem;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0.15rem;
+        }
+
+        .summary-kpi .kpi-num {
+          font-size: 1.2rem;
+          font-weight: 700;
+          color: var(--text-primary);
+        }
+
+        .summary-kpi .kpi-lbl {
+          font-size: 0.74rem;
+          color: var(--text-muted);
+          text-transform: uppercase;
+          letter-spacing: 0.4px;
+        }
+
+        .summary-kpi.success .kpi-num { color: #10b981; }
+        .summary-kpi.danger .kpi-num { color: #ef4444; }
+        .summary-kpi.brand .kpi-num { color: var(--brand-primary); }
+
+        .quiz-summary-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+          gap: 0.5rem;
+        }
+
+        .summary-q-chip {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
+          padding: 0.55rem 0.75rem;
+          border-radius: var(--radius-sm);
+          border: 1px solid var(--border-light);
+          background-color: var(--bg-tertiary);
+          font-size: 0.8rem;
+          color: var(--text-secondary);
+          cursor: pointer;
+          transition: var(--transition-fast);
+        }
+
+        .summary-q-chip:hover {
+          border-color: var(--brand-primary);
+        }
+
+        .summary-q-chip.correct {
+          background-color: rgba(16, 185, 129, 0.12);
+          border-color: rgba(16, 185, 129, 0.45);
+          color: #10b981;
+        }
+
+        .summary-q-chip.incorrect {
+          background-color: rgba(239, 68, 68, 0.12);
+          border-color: rgba(239, 68, 68, 0.45);
+          color: #ef4444;
+        }
+
+        .quiz-summary-actions {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.75rem;
+          flex-wrap: wrap;
+        }
+
+        @media (max-width: 640px) {
+          .quiz-summary-kpis {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
         }
 
         /* Conteúdo & Diagramas Styles */
