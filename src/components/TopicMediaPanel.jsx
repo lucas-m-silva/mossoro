@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { TopicDiagram } from './TopicDiagrams';
 import {
   Play,
   PlayCircle,
@@ -52,6 +53,7 @@ export function TopicMediaPanel({
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [quizDisplayMode, setQuizDisplayMode] = useState('single'); // 'single' | 'list'
 
+  const conteudo = topic?.conteudo || null;
   const videos = topic?.videos || [];
   const questoes = topic?.questoes || [];
 
@@ -78,6 +80,16 @@ export function TopicMediaPanel({
       {/* Panel Header & Tabs */}
       <div className="media-panel-header">
         <div className="media-panel-tabs">
+          {conteudo && (
+            <button
+              className={`media-tab-btn ${activeTab === 'conteudo' ? 'active' : ''}`}
+              onClick={() => onChangeTab('conteudo')}
+            >
+              <BookOpen size={16} />
+              <span>Conteúdo & Diagramas</span>
+            </button>
+          )}
+
           {videos.length > 0 && (
             <button
               className={`media-tab-btn ${activeTab === 'videos' ? 'active' : ''}`}
@@ -117,6 +129,53 @@ export function TopicMediaPanel({
           <X size={18} />
         </button>
       </div>
+
+      {/* ================= CONTEUDO TAB ================= */}
+      {activeTab === 'conteudo' && conteudo && (
+        <div className="media-tab-content conteudo-tab-content fade-in">
+          <div className="conteudo-intro-card">
+            <h4>{conteudo.titulo}</h4>
+            <p>{conteudo.resumo}</p>
+          </div>
+
+          <div className="conteudo-sections-list">
+            {conteudo.secoes?.map((sec, idx) => (
+              <div key={idx} className="conteudo-section-card">
+                <h5>{sec.titulo}</h5>
+                {sec.diagrama && <TopicDiagram type={sec.diagrama} />}
+                <ul className="conteudo-bullets">
+                  {sec.pontos?.map((pt, pIdx) => (
+                    <li key={pIdx}>{pt}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {conteudo.dica_banca && (
+            <div className="conteudo-dica-box">
+              <div className="conteudo-dica-head">
+                <Lightbulb size={16} />
+                <strong>Foco na Banca IDECAN</strong>
+              </div>
+              <p>{conteudo.dica_banca}</p>
+            </div>
+          )}
+
+          {questoes.length > 0 && (
+            <div className="conteudo-cta-footer">
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => onChangeTab('questoes')}
+              >
+                <HelpCircle size={15} />
+                <span>Praticar {questoes.length} Questões deste Assunto</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ================= VIDEOS TAB ================= */}
       {activeTab === 'videos' && (
@@ -235,9 +294,9 @@ export function TopicMediaPanel({
                 <button
                   className={`btn-mode-toggle ${quizDisplayMode === 'list' ? 'active' : ''}`}
                   onClick={() => setQuizDisplayMode('list')}
-                  title="Ver todas as 15 questões em lista contínua"
+                  title={`Ver todas as ${questoes.length} questões em lista contínua`}
                 >
-                  Ver Todas (15)
+                  Ver Todas ({questoes.length})
                 </button>
               </div>
 
@@ -895,6 +954,123 @@ export function TopicMediaPanel({
           font-weight: 600;
           color: var(--text-muted);
         }
+
+        /* Conteúdo & Diagramas Styles */
+        .conteudo-tab-content {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .conteudo-intro-card {
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-light);
+          border-left: 4px solid var(--brand-primary);
+          border-radius: var(--radius-sm);
+          padding: 1rem 1.15rem;
+        }
+
+        .conteudo-intro-card h4 {
+          font-size: 1rem;
+          margin: 0 0 0.3rem;
+          color: var(--text-primary);
+        }
+
+        .conteudo-intro-card p {
+          font-size: 0.86rem;
+          color: var(--text-secondary);
+          margin: 0;
+          line-height: 1.5;
+        }
+
+        .conteudo-sections-list {
+          display: flex;
+          flex-direction: column;
+          gap: 0.9rem;
+        }
+
+        .conteudo-section-card {
+          background: var(--bg-secondary);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          padding: 1rem 1.15rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+        }
+
+        .conteudo-section-card h5 {
+          font-size: 0.94rem;
+          color: var(--brand-primary);
+          margin: 0;
+        }
+
+        .conteudo-bullets {
+          margin: 0;
+          padding-left: 1.15rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.45rem;
+        }
+
+        .conteudo-bullets li {
+          font-size: 0.86rem;
+          line-height: 1.55;
+          color: var(--text-primary);
+        }
+
+        .diagram-card {
+          background: var(--bg-tertiary);
+          border: 1px solid var(--border-light);
+          border-radius: var(--radius-sm);
+          padding: 0.85rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .diagram-title {
+          font-size: 0.8rem;
+          font-weight: 700;
+          color: var(--text-secondary);
+          text-align: center;
+        }
+
+        .topic-svg {
+          width: 100%;
+          height: auto;
+          max-width: 760px;
+          margin: 0 auto;
+          display: block;
+        }
+
+        .conteudo-dica-box {
+          background: rgba(245, 158, 11, 0.1);
+          border: 1px solid rgba(245, 158, 11, 0.35);
+          border-radius: var(--radius-sm);
+          padding: 0.9rem 1.1rem;
+        }
+
+        .conteudo-dica-head {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+          color: #d97706;
+          font-size: 0.88rem;
+          margin-bottom: 0.3rem;
+        }
+
+        .conteudo-dica-box p {
+          margin: 0;
+          font-size: 0.85rem;
+          line-height: 1.5;
+          color: var(--text-primary);
+        }
+
+        .conteudo-cta-footer {
+          display: flex;
+          justify-content: flex-end;
+        }
       `}</style>
     </div>
   );
@@ -907,7 +1083,7 @@ function QuestionCard({ question, userAnswer, onSelectAnswer }) {
   const isAnswered = !!userAnswer;
   const isCorrect = isAnswered && userAnswer.toUpperCase() === question.gabarito.toUpperCase();
 
-  const options = ['A', 'B', 'C', 'D'];
+  const options = ['A', 'B', 'C', 'D', 'E'];
 
   return (
     <div className="question-card-inner">

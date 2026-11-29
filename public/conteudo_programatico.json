@@ -345,7 +345,279 @@
             "subtopicos": [
               {
                 "id": "ati_1_1",
-                "texto": "1.1. Arquitetura e componentes de computadores; hardware e periféricos."
+                "texto": "1.1. Arquitetura e componentes de computadores; hardware e periféricos.",
+                "conteudo": {
+                  "titulo": "1.1. Arquitetura e Componentes de Computadores; Hardware e Periféricos",
+                  "resumo": "Guia completo para o padrão IDECAN: Arquitetura de Von Neumann vs. Harvard, CPU (UC, ULA, Registradores), Barramentos, DMA, Hierarquia de Memórias (Cache, RAM, ROM, Flash, SSD NVMe/SATA, Virtual) e Periféricos.",
+                  "secoes": [
+                    {
+                      "titulo": "1. Arquitetura de Von Neumann vs. Arquitetura de Harvard",
+                      "diagrama": "von_neumann",
+                      "pontos": [
+                        "Arquitetura de Von Neumann (Programa Armazenado): instruções e dados são armazenados juntos na mesma memória principal (RAM) e trafegam pelo mesmo barramento. É a base dos computadores pessoais e servidores atuais.",
+                        "Gargalo de Von Neumann: como instruções e dados compartilham o mesmo barramento, a CPU não consegue buscar uma instrução e ler/gravar dados simultaneamente no mesmo ciclo.",
+                        "Arquitetura de Harvard: possui memórias fisicamente separadas e barramentos independentes para instruções e para dados (muito usada em microcontroladores e nas caches L1 internas de CPUs modernas — Harvard Modificada).",
+                        "Ciclo de Instrução (Fetch-Decode-Execute): 1) Busca (Fetch) da instrução apontada pelo PC; 2) Decodificação (Decode) pela UC; 3) Execução (Execute) pela ULA ou acesso à memória; 4) Escrita do resultado."
+                      ]
+                    },
+                    {
+                      "titulo": "2. CPU (Processador): UC, ULA, Registradores e Desempenho",
+                      "pontos": [
+                        "Unidade de Controle (UC): coordena e sincroniza os componentes, busca instruções na memória, decodifica e gera sinais de controle (não executa cálculos aritméticos).",
+                        "Unidade Lógica e Aritmética (ULA / ALU): executa operações matemáticas (soma, subtração, multiplicação) e lógicas/comparações (AND, OR, NOT, XOR, maior/menor).",
+                        "Registradores: memórias internas da CPU, de altíssima velocidade e baixíssima capacidade (bytes). Principais: PC (Program Counter — guarda o endereço da próxima instrução), IR (Instruction Register — guarda a instrução atual), MAR (endereço de memória), MDR/MBR (dado lido/escrito) e AC (Acumulador).",
+                        "Clock e Pipeline: Clock (Hz/GHz) dita o ritmo de sincronização; Pipeline divide a execução em estágios paralelos (aumenta o throughput/vazão, mas não reduz o tempo de uma instrução isolada).",
+                        "CISC vs. RISC: CISC (ex.: x86/x64) tem instruções complexas e de tamanho variável; RISC (ex.: ARM) tem instruções simples, de tamanho fixo, executadas geralmente em 1 ciclo de clock e focadas em Load/Store.",
+                        "Execução Fora de Ordem e Hiper-threading (SMT): estações de reserva com renomeação de registradores permitem executar instruções independentes fora da ordem original; SMT permite que 1 núcleo físico simule 2 threads lógicas compartilhando recursos."
+                      ]
+                    },
+                    {
+                      "titulo": "3. Barramentos e Acesso Direto à Memória (DMA)",
+                      "pontos": [
+                        "Barramento de Dados: BIDIRECIONAL — transporta dados entre CPU, memória e E/S. Sua largura (ex.: 64 bits) define quantos bits trafegam por vez.",
+                        "Barramento de Endereços: UNIDIRECIONAL (da CPU para memória/E/S) — transporta o endereço físico a ser acessado. Com N linhas de endereço, endereça-se até 2^N posições (ex.: 32 bits = 4 GB).",
+                        "Barramento de Controle: BIDIRECIONAL — envia sinais de leitura (READ), escrita (WRITE), clock e interrupções (IRQ).",
+                        "DMA (Direct Memory Access): permite que dispositivos de E/S (como controladoras de disco/rede) transfiram blocos de dados diretamente para a memória RAM sem intervenção contínua da CPU a cada byte, reduzindo a sobrecarga do processador.",
+                        "Barramentos de Expansão e Armazenamento: PCI Express (PCIe — serial ponto a ponto de alta velocidade por lanes x1, x4, x8, x16, usado por GPUs e SSDs NVMe); SATA (usado em HDDs e SSDs SATA de até ~600 MB/s); USB (Universal Serial Bus, hot-swap/Plug and Play)."
+                      ]
+                    },
+                    {
+                      "titulo": "4. Hierarquia e Tipos de Memória",
+                      "diagrama": "hierarquia_memoria",
+                      "pontos": [
+                        "Regra da Pirâmide: quanto mais perto da CPU (Registradores -> Cache -> RAM -> SSD/HDD), MAIOR a velocidade, MAIOR o custo por bit e MENOR a capacidade.",
+                        "Memória Cache (L1, L2, L3): tecnologia SRAM (estática, não precisa de refresh), volátil, muito mais rápida e cara que a RAM. L1 é a menor e mais rápida (dentro de cada núcleo); L3 costuma ser compartilhada entre os núcleos. Reduz o tempo médio de acesso à RAM.",
+                        "Memória Principal (RAM): tecnologia DRAM (dinâmica, precisa de refresh contínuo por usar capacitores), volátil (perde dados sem energia). Padrões atuais: DDR4 e DDR5.",
+                        "Memória ROM e Firmware (BIOS/UEFI): NÃO volátil (somente leitura ou regravável eletricamente via Flash/EEPROM). Armazena o firmware de inicialização (POST + Bootloader). A CMOS RAM (mantida por bateria na placa-mãe) guarda data/hora e configurações da BIOS/UEFI.",
+                        "Memória Virtual (Swap / Pagefile): usa espaço do armazenamento secundário (SSD/HDD) como extensão da RAM por meio de paginação. Quando falta RAM e ocorrem muitas trocas de páginas com o disco, ocorre thrashing (degradação severa).",
+                        "SSD vs. HDD: HDD é eletromecânico (pratos magnéticos giratórios, mais lento e sensível a choques); SSD usa memória Flash NAND (sem partes móveis, silencioso, baixíssima latência). SSD NVMe (barramento PCIe) é muito mais rápido que SSD SATA."
+                      ]
+                    },
+                    {
+                      "titulo": "5. Periféricos e Conectores",
+                      "diagrama": "perifericos",
+                      "pontos": [
+                        "Entrada (Input): Teclado, Mouse, Scanner, Microfone, Webcam, Leitor de código de barras, Leitor biométrico, Mesa digitalizadora.",
+                        "Saída (Output): Monitor (comum, sem touch), Impressora comum, Plotter, Projetor multimídia, Caixas de som.",
+                        "Entrada e Saída (Híbridos): Tela sensível ao toque (Touchscreen), Impressora Multifuncional (imprime = saída; digitaliza/copia = entrada), Pendrive/SSD externo, Placa de Rede (NIC), Modem, Headset (fone + microfone).",
+                        "Pegadinha clássica de prova: Monitor comum é APENAS saída; Touchscreen é E/S. Impressora comum é APENAS saída; Multifuncional é E/S. Memória Flash (SSD/Pendrive) é NÃO volátil; RAM e Cache são VOLÁTEIS."
+                      ]
+                    }
+                  ],
+                  "dica_banca": "O IDECAN cobra muito: (1) diferença entre memória Cache (SRAM, volátil), RAM (DRAM, volátil), SSD (Flash NAND, não volátil) e ROM; (2) função do DMA e da UC vs. ULA; (3) direção dos barramentos (Endereços = unidirecional; Dados e Controle = bidirecionais); e (4) classificação de periféricos híbridos."
+                },
+                "questoes": [
+                  {
+                    "id": "ati_1_1_q1",
+                    "numero": 1,
+                    "enunciado": "Ao realizar um diagnóstico detalhado de desempenho lento em um laboratório de informática, um analista percebeu que o acesso frequente à memória RAM estava causando atrasos consideráveis na execução dos programas. Considerando as estratégias disponíveis para melhorar o desempenho do sistema sem substituir diretamente a memória principal, a solução tecnicamente correta é:",
+                    "alternativas": {
+                      "A": "substituir o barramento principal por um modelo com menor largura de banda para reduzir os conflitos de acesso.",
+                      "B": "substituir os periféricos conectados ao barramento por dispositivos de entrada mais rápidos.",
+                      "C": "aumentar o tamanho da memória cache para reduzir o número de acessos diretos à memória RAM.",
+                      "D": "reduzir a frequência de operação dos barramentos internos para aliviar a carga sobre a memória RAM.",
+                      "E": "trocar a memória RAM por unidades de armazenamento secundário mais rápidas, como SSDs NVMe."
+                    },
+                    "gabarito": "C",
+                    "explicacao": "Questão real IDECAN (IFPA 2025). A memória cache (SRAM) atua entre a CPU e a RAM armazenando dados e instruções frequentemente acessados. Aumentar a cache eleva a taxa de acertos (cache hit) e reduz acessos lentos à RAM."
+                  },
+                  {
+                    "id": "ati_1_1_q2",
+                    "numero": 2,
+                    "enunciado": "Durante o desenvolvimento de um sistema com alto volume de operações de entrada/saída em dispositivos de armazenamento secundário, avaliam-se técnicas de gerenciamento de E/S. Considerando critérios como eficiência no uso da CPU, redução da latência e minimização da sobrecarga no sistema, a técnica que permite a transferência direta de dados entre a memória principal e os dispositivos periféricos, sem a intervenção contínua do processador, é:",
+                    "alternativas": {
+                      "A": "a utilização de Acesso Direto à Memória (DMA), que permite a transferência de dados entre memória e dispositivos sem intervenção contínua da CPU.",
+                      "B": "a utilização de buffers circulares em memória principal controlados por processos cooperativos em espaço de usuário.",
+                      "C": "a implementação de polling ativo com verificação contínua do status de dispositivos de E/S em laços de espera ocupada.",
+                      "D": "a criação de threads dedicadas em modo usuário para gerenciamento direto da comunicação com o barramento de E/S.",
+                      "E": "a adoção de interrupções programadas por software para disparar operações de escrita sequencial em dispositivos magnéticos."
+                    },
+                    "gabarito": "A",
+                    "explicacao": "Questão real IDECAN (IFPA 2025). O controlador de DMA assume a transferência de blocos de dados diretamente entre o dispositivo de E/S e a RAM, liberando a CPU para outras tarefas e avisando apenas por interrupção ao final."
+                  },
+                  {
+                    "id": "ati_1_1_q3",
+                    "numero": 3,
+                    "enunciado": "A respeito dos diversos tipos de memória presentes em um computador e suas propriedades, analise as afirmativas abaixo:\nI. A memória cache é um tipo de memória que trabalha de forma integrada à CPU e é um exemplo de memória volátil.\nII. Os bancos de memória RAM presentes em um computador pessoal são um exemplo típico de memória não volátil.\nIII. As unidades de armazenamento SSD possuem memória do tipo volátil e se diferenciam das unidades de disco rígido tradicional por possuírem taxas de leitura e gravação muito superiores.\nAssinale:",
+                    "alternativas": {
+                      "A": "se somente a afirmativa I estiver correta.",
+                      "B": "se somente as afirmativas I e II estiverem corretas.",
+                      "C": "se somente as afirmativas II e III estiverem corretas.",
+                      "D": "se somente a afirmativa II estiver correta.",
+                      "E": "se todas as afirmativas estiverem corretas."
+                    },
+                    "gabarito": "A",
+                    "explicacao": "Questão real IDECAN (IFPB). Apenas I está correta: Cache é integrada à CPU e é volátil. II está errada pois RAM é volátil. III está errada pois SSD usa memória Flash NAND, que é NÃO volátil."
+                  },
+                  {
+                    "id": "ati_1_1_q4",
+                    "numero": 4,
+                    "enunciado": "Na Arquitetura de Von Neumann, que fundamenta a maioria dos computadores modernos, uma característica estrutural essencial é:",
+                    "alternativas": {
+                      "A": "a separação física obrigatória entre a memória de instruções e a memória de dados, utilizando barramentos distintos.",
+                      "B": "o armazenamento conjunto de dados e instruções na mesma memória principal, compartilhando o mesmo espaço de endereçamento.",
+                      "C": "a execução de instruções exclusivamente por meio de circuitos analógicos sem uso de unidade de controle.",
+                      "D": "a ausência de registradores internos no processador, operando diretamente sobre o disco rígido.",
+                      "E": "a impossibilidade de alterar programas armazenados sem refazer fisicamente as conexões de hardware."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "O modelo de Von Neumann baseia-se no conceito de programa armazenado: instruções e dados ficam na mesma memória principal e trafegam pelos mesmos barramentos (diferente da Arquitetura de Harvard, que os separa)."
+                  },
+                  {
+                    "id": "ati_1_1_q5",
+                    "numero": 5,
+                    "enunciado": "Considerando os componentes internos da Unidade Central de Processamento (CPU), assinale a alternativa que associa corretamente o componente à sua função:",
+                    "alternativas": {
+                      "A": "Unidade Lógica e Aritmética (ULA): armazena permanentemente o sistema operacional mesmo sem energia elétrica.",
+                      "B": "Program Counter (PC): realiza operações lógicas como AND, OR e comparações entre operandos.",
+                      "C": "Unidade de Controle (UC): busca instruções na memória, decodifica-as e emite sinais de controle para coordenar os demais componentes.",
+                      "D": "Memória Cache L1: conecta exclusivamente os periféricos externos USB à placa-mãe.",
+                      "E": "Registrador IR (Instruction Register): armazena o endereço de MAC da placa de rede."
+                    },
+                    "gabarito": "C",
+                    "explicacao": "A UC coordena o ciclo busca-decodificação-execução emitindo sinais de controle. A ULA faz cálculos e lógica; o PC aponta o endereço da próxima instrução; o IR guarda a instrução atualmente em decodificação."
+                  },
+                  {
+                    "id": "ati_1_1_q6",
+                    "numero": 6,
+                    "enunciado": "Em relação aos barramentos do sistema que interligam a CPU, a memória principal e os controladores de Entrada/Saída, é correto afirmar que:",
+                    "alternativas": {
+                      "A": "o barramento de endereços é bidirecional, pois a memória também define em qual endereço a CPU deve gravar.",
+                      "B": "o barramento de dados é unidirecional, trafegando apenas da memória RAM para o processador.",
+                      "C": "o barramento de endereços é unidirecional (da CPU para os demais componentes) e sua largura determina a capacidade máxima de endereçamento físico.",
+                      "D": "o barramento de controle transporta exclusivamente os bytes dos arquivos gravados no SSD.",
+                      "E": "um barramento de endereços de 16 bits permite endereçar exatamente 4 GB de memória RAM."
+                    },
+                    "gabarito": "C",
+                    "explicacao": "O barramento de endereços é unidirecional (a CPU informa qual endereço quer ler/escrever), enquanto Dados e Controle são bidirecionais. Com N bits, endereça-se 2^N posições (4 GB exigem 32 bits, não 16)."
+                  },
+                  {
+                    "id": "ati_1_1_q7",
+                    "numero": 7,
+                    "enunciado": "Considerando a hierarquia clássica de memórias em computadores, ordene as memórias a seguir da MAIS RÁPIDA (e menor capacidade/maior custo por bit) para a MAIS LENTA (e maior capacidade/menor custo por bit):",
+                    "alternativas": {
+                      "A": "Cache L1 → Registradores → Memória RAM → SSD NVMe → HDD",
+                      "B": "Registradores → Memória RAM → Cache L1 → HDD → SSD NVMe",
+                      "C": "Registradores → Cache L1 → Cache L2/L3 → Memória RAM → SSD NVMe → HDD",
+                      "D": "Memória RAM → Registradores → Cache L1 → SSD NVMe → HDD",
+                      "E": "Cache L3 → Cache L1 → Registradores → Memória RAM → SSD"
+                    },
+                    "gabarito": "C",
+                    "explicacao": "Na pirâmide de memória, quanto mais próximo ao núcleo da CPU, menor a latência: Registradores (dentro do núcleo) → Cache L1 → Cache L2/L3 → Memória Principal (RAM) → Armazenamento Secundário (SSD NVMe, depois SATA, depois HDD)."
+                  },
+                  {
+                    "id": "ati_1_1_q8",
+                    "numero": 8,
+                    "enunciado": "Sobre as tecnologias de memória SRAM e DRAM utilizadas em computadores modernos, assinale a alternativa correta:",
+                    "alternativas": {
+                      "A": "A DRAM (Dynamic RAM) é usada na memória cache L1 por ser mais rápida e não exigir ciclos de atualização (refresh).",
+                      "B": "A SRAM (Static RAM) utiliza flip-flops, é mais rápida e mais cara por bit, sendo empregada nas memórias cache da CPU.",
+                      "C": "Ambas são memórias não voláteis, mantendo seu conteúdo intacto após o desligamento do computador.",
+                      "D": "A SRAM requer recarga elétrica periódica (refresh) nos capacitores a cada milissegundo, diferentemente da DRAM.",
+                      "E": "A DRAM substituiu os registradores internos da CPU devido ao seu baixo custo de fabricação."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "SRAM (estática, baseada em transistores/flip-flops) é ultrarrápida e cara, por isso é usada na Cache. DRAM (dinâmica, baseada em capacitores) precisa de refresh periódico, é mais barata e densa, sendo usada na memória principal (RAM). Ambas são voláteis."
+                  },
+                  {
+                    "id": "ati_1_1_q9",
+                    "numero": 9,
+                    "enunciado": "Ao ligar um computador, antes mesmo do carregamento do sistema operacional, um conjunto de rotinas armazenado em memória não volátil realiza a verificação inicial do hardware (POST) e localiza o carregador de boot. Esse firmware e a memória onde são guardadas suas configurações alteráveis (como data, hora e ordem de boot) correspondem, respectivamente, a:",
+                    "alternativas": {
+                      "A": "DRAM e Memória Cache L3.",
+                      "B": "BIOS/UEFI (em memória ROM/Flash) e memória CMOS (alimentada por bateria).",
+                      "C": "Registrador MAR e memória Swap.",
+                      "D": "Placa de vídeo dedicada (VRAM) e barramento SATA.",
+                      "E": "SSD NVMe e memória virtual paginada."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "O firmware de inicialização (BIOS ou UEFI) fica gravado em memória não volátil (ROM/EEPROM/Flash) na placa-mãe, enquanto os parâmetros configuráveis pelo usuário e o relógio em tempo real (RTC) ficam na CMOS, alimentada pela bateria CR2032."
+                  },
+                  {
+                    "id": "ati_1_1_q10",
+                    "numero": 10,
+                    "enunciado": "Considerando as arquiteturas de conjuntos de instruções CISC e RISC, assinale a alternativa correta:",
+                    "alternativas": {
+                      "A": "Arquiteturas RISC possuem um conjunto reduzido de instruções simples e de tamanho fixo, favorecendo o uso de pipeline e execução em poucos ciclos.",
+                      "B": "Processadores x86/x64 de desktops são exemplos puros de arquitetura RISC, enquanto processadores ARM de smartphones são CISC.",
+                      "C": "Na arquitetura RISC, todas as instruções operam diretamente sobre endereços de memória sem necessidade de instruções Load/Store.",
+                      "D": "Arquiteturas CISC impedem a utilização de memória cache ou múltiplos núcleos.",
+                      "E": "O modelo RISC caracteriza-se por instruções com dezenas de formatos e comprimentos variados."
+                    },
+                    "gabarito": "A",
+                    "explicacao": "RISC (Reduced Instruction Set Computer, ex.: ARM) usa instruções simples, de tamanho fixo e modelo Load/Store (operações da ULA ocorrem entre registradores). CISC (ex.: x86/x64) possui instruções complexas e de tamanho variável."
+                  },
+                  {
+                    "id": "ati_1_1_q11",
+                    "numero": 11,
+                    "enunciado": "Um analista de TI precisa especificar unidades de armazenamento rápido para um servidor de banco de dados da Câmara Municipal. Ao comparar SSDs com interface SATA III e SSDs M.2 com protocolo NVMe sobre barramento PCI Express (PCIe), é correto afirmar que:",
+                    "alternativas": {
+                      "A": "o SSD SATA III é sempre mais rápido que o NVMe por usar cabos de cobre dedicados.",
+                      "B": "o SSD NVMe utiliza diretamente o barramento PCIe, alcançando taxas de transferência e IOPS muito superiores ao limite de ~600 MB/s do SATA III.",
+                      "C": "ambos utilizam discos magnéticos giratórios de 7.200 RPM, variando apenas o conector plástico.",
+                      "D": "o protocolo NVMe é volátil, exigindo nobreak interno para não perder os dados ao desligar o servidor.",
+                      "E": "o formato físico M.2 garante automaticamente que o SSD opere em PCIe, nunca existindo M.2 SATA."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "SSDs NVMe comunicam-se diretamente via barramento PCI Express com múltiplas filas paralelas, superando amplamente o gargalo teórico de 6 Gbps (~600 MB/s) do SATA III. Atenção: existem SSDs no formato M.2 que usam interface SATA e outros que usam NVMe/PCIe."
+                  },
+                  {
+                    "id": "ati_1_1_q12",
+                    "numero": 12,
+                    "enunciado": "Em relação à classificação funcional dos periféricos de um computador, assinale a alternativa que contém APENAS periféricos híbridos (de Entrada e Saída simultaneamente):",
+                    "alternativas": {
+                      "A": "Teclado, mouse e scanner de mesa.",
+                      "B": "Monitor LED comum, plotter e projetor multimídia.",
+                      "C": "Impressora multifuncional, tela sensível ao toque (touchscreen) e pendrive.",
+                      "D": "Microfone condensador, webcam e leitor biométrico.",
+                      "E": "Caixa de som estéreo, teclado mecânico e impressora laser simples."
+                    },
+                    "gabarito": "C",
+                    "explicacao": "Impressora multifuncional (imprime = saída; digitaliza = entrada), touchscreen (exibe imagem = saída; capta toque = entrada) e pendrive/armazenamento externo (lê e grava dados) são periféricos de Entrada e Saída (E/S)."
+                  },
+                  {
+                    "id": "ati_1_1_q13",
+                    "numero": 13,
+                    "enunciado": "Em sistemas operacionais modernos, quando a memória RAM física disponível fica esgotada, o sistema recorre à memória virtual em disco (swap/pagefile). Caso os processos passem a gastar mais tempo trocando páginas entre a RAM e o disco do que executando instruções úteis, ocorre um fenômeno de severa queda de desempenho conhecido como:",
+                    "alternativas": {
+                      "A": "Overclocking.",
+                      "B": "Thrashing.",
+                      "C": "Hyper-Threading.",
+                      "D": "Pipelining.",
+                      "E": "Spooling."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Thrashing (hiperpaginação) ocorre quando há excesso de faltas de página (page faults) e o sistema operacional gasta quase todo o tempo movimentando páginas entre RAM e armazenamento secundário, derrubando a utilização útil da CPU."
+                  },
+                  {
+                    "id": "ati_1_1_q14",
+                    "numero": 14,
+                    "enunciado": "Sobre o funcionamento de pipelines em processadores superescalares com execução fora de ordem (Out-of-Order Execution), qual mecanismo permite executar instruções independentes fora da ordem original do programa sem violar sua semântica mesmo na presença de falsas dependências de dados?",
+                    "alternativas": {
+                      "A": "Estação de reserva com renomeação de registradores e reordenação dinâmica.",
+                      "B": "Substituição da memória cache L1 por memória virtual em disco.",
+                      "C": "Desativação completa da Unidade Lógica e Aritmética (ULA).",
+                      "D": "Redução da largura do barramento de dados para 8 bits.",
+                      "E": "Uso exclusivo de espera ocupada (polling) para cada instrução."
+                    },
+                    "gabarito": "A",
+                    "explicacao": "Questão real IDECAN (IFPA 2025). A renomeação de registradores elimina falsas dependências (WAR e WAW), enquanto as estações de reserva e o buffer de reordenação (ROB) permitem execução fora de ordem com confirmação (commit) em ordem."
+                  },
+                  {
+                    "id": "ati_1_1_q15",
+                    "numero": 15,
+                    "enunciado": "Sobre placas-mãe, chipset e conexões de hardware, assinale a afirmativa correta:",
+                    "alternativas": {
+                      "A": "Na arquitetura moderna, o controlador de memória RAM e as linhas PCIe principais da placa de vídeo foram integrados diretamente ao processador (CPU), reduzindo a latência.",
+                      "B": "O padrão USB não suporta conexão com o computador ligado (hot-swap), exigindo reiniciar o sistema operacional para reconhecer novos dispositivos.",
+                      "C": "A fonte de alimentação (PSU) converte corrente contínua (CC) da tomada residencial em corrente alternada (CA) para alimentar a placa-mãe.",
+                      "D": "Slots PCI Express x16 são incompatíveis com placas de vídeo dedicadas, servindo apenas para teclados PS/2.",
+                      "E": "O chipset é responsável exclusivamente por gerar a imagem exibida nos monitores via HDMI, substituindo a GPU."
+                    },
+                    "gabarito": "A",
+                    "explicacao": "Nos processadores atuais (Intel/AMD), o controlador de memória (IMC) e as lanes PCIe primárias ficam integrados no próprio encapsulamento da CPU (eliminando o antigo Northbridge). USB suporta hot-swap; a fonte converte CA da rede elétrica em CC (+12V, +5V, +3.3V)."
+                  }
+                ]
               },
               {
                 "id": "ati_1_2",

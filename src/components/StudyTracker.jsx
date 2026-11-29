@@ -216,6 +216,7 @@ export function StudyTracker() {
               titulo: st.texto,
               parentTitle: t.titulo,
               disciplineId: esp.id,
+              conteudo: st.conteudo || t.conteudo || null,
               videos: st.videos || t.videos || [],
               questoes: st.questoes || t.questoes || []
             }));
@@ -225,6 +226,7 @@ export function StudyTracker() {
             titulo: t.titulo,
             descricao: t.descricao,
             disciplineId: esp.id,
+            conteudo: t.conteudo || null,
             videos: t.videos || [],
             questoes: t.questoes || []
           }];
@@ -619,6 +621,18 @@ export function StudyTracker() {
 
                             {/* Action Buttons Group */}
                             <div className="topic-actions-group" onClick={(e) => e.stopPropagation()}>
+                              {item.conteudo && (
+                                <button
+                                  type="button"
+                                  className={`btn-topic-action btn-topic-conteudo ${expandedMediaTopic?.topicId === item.id && expandedMediaTopic?.tab === 'conteudo' ? 'active' : ''}`}
+                                  onClick={() => toggleMediaPanel(item.id, 'conteudo')}
+                                  title="Ler explicação ilustrada e diagramas do tópico"
+                                >
+                                  <BookOpen size={14} />
+                                  <span>Conteúdo</span>
+                                </button>
+                              )}
+
                               {item.videos && item.videos.length > 0 && (
                                 <button
                                   type="button"
@@ -1218,6 +1232,18 @@ export function StudyTracker() {
           background-color: var(--bg-secondary);
           color: var(--text-primary);
           border-color: var(--border-subtle);
+        }
+
+        .btn-topic-conteudo {
+          color: #7c3aed;
+          border-color: rgba(124, 58, 237, 0.28);
+          background-color: rgba(124, 58, 237, 0.06);
+        }
+
+        .btn-topic-conteudo:hover, .btn-topic-conteudo.active {
+          background-color: rgba(124, 58, 237, 0.16);
+          border-color: #7c3aed;
+          color: #7c3aed;
         }
 
         .btn-topic-video {
