@@ -621,15 +621,783 @@
               },
               {
                 "id": "ati_1_2",
-                "texto": "1.2. Instalação, configuração, manutenção e suporte de hardware e software."
+                "texto": "1.2. Instalação, configuração, manutenção e suporte de hardware e software.",
+                "conteudo": {
+                  "titulo": "1.2. Instalação, Configuração, Manutenção e Suporte de Hardware e Software",
+                  "resumo": "Ciclo de inicialização (POST, BIOS/UEFI, MBR/GPT, Bootloader), montagem e manutenção preventiva/corretiva, drivers, gerenciamento de pacotes e resolução sistemática de falhas (troubleshooting).",
+                  "secoes": [
+                    {
+                      "titulo": "1. Sequência de Boot, BIOS/UEFI e Particionamento (MBR vs. GPT)",
+                      "diagrama": "instalacao_manutencao",
+                      "pontos": [
+                        "POST (Power-On Self-Test): autoteste executado pelo firmware ao ligar o equipamento. Falhas críticas (RAM ausente/defeituosa, ausência de placa de vídeo) geram códigos sonoros (beeps) ou LEDs de diagnóstico na placa-mãe.",
+                        "BIOS (Legado) vs. UEFI: UEFI substitui o BIOS tradicional oferecendo interface gráfica/mouse, suporte a discos maiores que 2 TB via GPT, inicialização mais rápida e recurso de segurança Secure Boot (verifica assinatura digital do bootloader contra rootkits/bootkits).",
+                        "MBR (Master Boot Record): padrão legado de 512 bytes no primeiro setor do disco; suporta no máximo 4 partições primárias (ou 3 primárias + 1 estendida com unidades lógicas) e discos de até 2 TB.",
+                        "GPT (GUID Partition Table): padrão moderno vinculado ao UEFI; suporta até 128 partições primárias no Windows, discos muito superiores a 2 TB, armazena cópia redundante da tabela no final do disco e usa CRC32 para detectar corrupção."
+                      ]
+                    },
+                    {
+                      "titulo": "2. Instalação, Drivers, Firmware e Atualizações",
+                      "pontos": [
+                        "Drivers de Dispositivo: softwares intermediários entre o kernel do sistema operacional e o hardware específico. Devem ser compatíveis com a arquitetura (32 bits x86 vs. 64 bits x64) e preferencialmente assinados digitalmente.",
+                        "Plug and Play (PnP) e Hot-Swap: PnP permite que o SO detecte e configure recursos automaticamente; Hot-Swap (ex.: USB, SATA com AHCI habilitado) permite conectar/desconectar com a máquina ligada.",
+                        "Atualização de Firmware (BIOS/UEFI): exige alimentação elétrica estável (nobreak), pois interrupção durante a gravação na memória Flash pode inutilizar a placa-mãe (brick), salvo em placas com Dual-BIOS ou BIOS Flashback.",
+                        "Gerenciamento de Software: no Windows utiliza-se MSI/EXE, winget ou Microsoft Store; no Linux utilizam-se gerenciadores de pacotes com resolução automática de dependências (APT/dpkg em Debian/Ubuntu; DNF/RPM em RHEL/Fedora)."
+                      ]
+                    },
+                    {
+                      "titulo": "3. Manutenção Preventiva, Corretiva, Preditiva e Troubleshooting",
+                      "pontos": [
+                        "Manutenção Preventiva: ações programadas antes da falha (limpeza interna de poeira, troca periódica de pasta térmica ressecada, verificação de coolers, atualização de patches e verificação S.M.A.R.T. de discos).",
+                        "Manutenção Preditiva: monitoramento contínuo de indicadores (temperatura da CPU, atributos S.M.A.R.T. de setores realocados, logs de eventos) para prever falhas iminentes antes da parada.",
+                        "Manutenção Corretiva: reparo ou substituição após a ocorrência da falha (ex.: troca de fonte queimada, módulo de RAM defeituoso, reparo de setor de boot).",
+                        "Proteção contra Descarga Eletrostática (ESD): ao manusear placas e memórias, usar pulseira antiestática aterrada, segurar placas pelas bordas e apoiar em superfície antiestática.",
+                        "Metodologia de Troubleshooting: 1) Identificar o problema (coletar sintomas/logs); 2) Estabelecer teoria de causa provável; 3) Testar a teoria (ex.: testar um módulo de RAM por vez); 4) Estabelecer plano de ação e implementar; 5) Verificar funcionalidade total; 6) Documentar causa e solução."
+                      ]
+                    },
+                    {
+                      "titulo": "4. Diagnóstico de Falhas Comuns de Hardware e Software",
+                      "pontos": [
+                        "Superaquecimento e Desligamentos Súbitos: causados por cooler travado, dissipador obstruído ou pasta térmica ressecada -> CPU reduz frequência (thermal throttling) ou desliga para proteção.",
+                        "Bateria CMOS (CR2032) descarregada: o relógio do sistema atrasa/zera e as configurações de BIOS/UEFI retornam ao padrão de fábrica toda vez que o computador é desligado da tomada.",
+                        "Tela Azul (BSOD no Windows) / Kernel Panic (Linux): falhas críticas de kernel geralmente causadas por drivers incompatíveis/corrompidos, setores defeituosos ou módulos de memória RAM com falha (testáveis com MemTest86).",
+                        "Modo de Segurança (Safe Mode): carrega o sistema operacional apenas com drivers básicos e serviços essenciais, permitindo remover drivers problemáticos ou malwares que travam o boot normal."
+                      ]
+                    }
+                  ],
+                  "dica_banca": "Nas questões de suporte e manutenção do IDECAN, preste atenção em: (1) diferenças exatas entre MBR e GPT (limite de 2 TB e 4 partições no MBR); (2) papel do Secure Boot no UEFI; (3) diferença entre manutenção preventiva, preditiva e corretiva; e (4) diagnóstico clássico de bateria CMOS, thermal throttling e uso do Modo de Segurança."
+                },
+                "questoes": [
+                  {
+                    "id": "ati_1_2_q1",
+                    "numero": 1,
+                    "enunciado": "Durante a implantação de novos servidores e estações de trabalho em um órgão legislativo, o analista de TI precisou configurar unidades SSD de 4 TB e garantir proteção contra códigos maliciosos carregados antes do sistema operacional. Considerando as especificações de firmware e particionamento de discos, a combinação tecnicamente adequada para atender integralmente a esses requisitos é:",
+                    "alternativas": {
+                      "A": "Modo Legacy BIOS com tabela de partições MBR e desativação do TPM.",
+                      "B": "Firmware UEFI com tabela de partições GPT e ativação do recurso Secure Boot.",
+                      "C": "Firmware BIOS tradicional com tabela de partições MBR estendida para 16 partições primárias.",
+                      "D": "Modo UEFI CSM (Compatibility Support Module) com particionamento FAT16 exclusivo.",
+                      "E": "Tabela de partições MBR com partição ativa de 4 TB e desativação da verificação de assinatura."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "O padrão MBR suporta discos de até 2 TB e no máximo 4 partições primárias. Para discos maiores que 2 TB (como 4 TB) e para habilitar o Secure Boot (que valida assinaturas digitais no boot contra rootkits/bootkits), é obrigatório usar firmware UEFI com tabela de partições GPT."
+                  },
+                  {
+                    "id": "ati_1_2_q2",
+                    "numero": 2,
+                    "enunciado": "Um técnico de suporte foi acionado porque uma estação de trabalho passou a exibir, a cada inicialização após permanecer desconectada da tomada elétrica, a mensagem de erro 'CMOS Checksum Bad' acompanhada de redefinição da data e hora do sistema para o ano de fabricação da placa-mãe. A causa mais provável e a ação corretiva adequada são, respectivamente:",
+                    "alternativas": {
+                      "A": "Falha no módulo de memória RAM DDR4; executar o utilitário chkdsk no disco.",
+                      "B": "Corrupção do setor de boot do SSD; formatar e reinstalar o sistema operacional.",
+                      "C": "Descarga da bateria da placa-mãe (CR2032) responsável por alimentar a memória CMOS e o RTC; realizar sua substituição e reconfigurar os parâmetros do BIOS/UEFI.",
+                      "D": "Sobrecarga na placa de vídeo dedicada; substituir o cabo HDMI.",
+                      "E": "Ausência de driver de rede assinado; atualizar o sistema operacional em Modo de Segurança."
+                    },
+                    "gabarito": "C",
+                    "explicacao": "A memória CMOS armazena as configurações do BIOS/UEFI e alimenta o relógio de tempo real (RTC) por meio da bateria de lítio (geralmente CR2032). Quando ela descarrega, os dados são perdidos ao cortar a energia da tomada."
+                  },
+                  {
+                    "id": "ati_1_2_q3",
+                    "numero": 3,
+                    "enunciado": "Ao pressionar o botão de energia de um computador recém-montado, o equipamento liga as ventoinhas, não apresenta sinal de vídeo no monitor e emite uma sequência contínua de bipes sonoros curtos/longos provenientes do alto-falante da placa-mãe. Esse comportamento indica a atuação de qual mecanismo?",
+                    "alternativas": {
+                      "A": "Gerenciador de memória virtual (Swap) tentando recuperar páginas corrompidas do disco.",
+                      "B": "POST (Power-On Self-Test), executado pelo firmware BIOS/UEFI para diagnosticar falhas críticas de hardware antes do carregamento do sistema operacional.",
+                      "C": "Bootloader GRUB solicitando escolha do kernel Linux instalado.",
+                      "D": "Recurso Hot-Swap da interface USB detectando um periférico incompatível.",
+                      "E": "Protocolo S.M.A.R.T. bloqueando a leitura de setores defeituosos do SSD."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "O POST (Power-On Self-Test) verifica os componentes essenciais (CPU, RAM, vídeo, placa-mãe) logo após a energização. Quando há falha que impede a inicialização do vídeo (como RAM mal encaixada), o firmware emite códigos sonoros (beep codes)."
+                  },
+                  {
+                    "id": "ati_1_2_q4",
+                    "numero": 4,
+                    "enunciado": "Na gestão de suporte técnico e infraestrutura de TI, a equipe adotou o monitoramento contínuo dos atributos S.M.A.R.T. (Self-Monitoring, Analysis and Reporting Technology) dos discos rígidos e SSDs dos servidores, permitindo identificar aumento de setores realocados e substituir as unidades antes que ocorra perda de dados ou parada do serviço. Essa prática caracteriza uma manutenção do tipo:",
+                    "alternativas": {
+                      "A": "Corretiva não planejada.",
+                      "B": "Preditiva.",
+                      "C": "Emergencial reativa.",
+                      "D": "Evolutiva de interface.",
+                      "E": "Adaptativa de código."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "A manutenção preditiva baseia-se no monitoramento contínuo de parâmetros e telemetria (temperatura, S.M.A.R.T., logs) para antecipar o desgaste e agir antes da falha, diferindo da preventiva (calendário fixo) e da corretiva (após a falha)."
+                  },
+                  {
+                    "id": "ati_1_2_q5",
+                    "numero": 5,
+                    "enunciado": "Após a instalação de uma atualização de driver de vídeo em uma estação Windows, o computador passou a apresentar Tela Azul da Morte (BSOD) sempre que inicia normalmente, impedindo o acesso à área de trabalho. Qual procedimento é o mais indicado para iniciar o sistema com apenas os drivers essenciais e reverter o driver problemático?",
+                    "alternativas": {
+                      "A": "Executar a inicialização no Modo de Segurança (Safe Mode) e reverter ou desinstalar o driver pelo Gerenciador de Dispositivos.",
+                      "B": "Formatar imediatamente a partição de sistema via linha de comando sem backup.",
+                      "C": "Substituir a fonte de alimentação por outra de menor potência.",
+                      "D": "Desativar o suporte à memória virtual no BIOS.",
+                      "E": "Converter a tabela de partições de GPT para MBR sem perda de dados."
+                    },
+                    "gabarito": "A",
+                    "explicacao": "O Modo de Segurança carrega apenas drivers genéricos e serviços mínimos do sistema operacional, permitindo acessar o Gerenciador de Dispositivos para reverter ou remover o driver defeituoso que causa o BSOD."
+                  },
+                  {
+                    "id": "ati_1_2_q6",
+                    "numero": 6,
+                    "enunciado": "Durante a manutenção física interna de um servidor, o técnico deve adotar medidas rigorosas para evitar danos silenciosos ou permanentes aos circuitos integrados sensíveis dos módulos de memória e da placa-mãe causados por Descarga Eletrostática (ESD). Assinale a conduta tecnicamente correta:",
+                    "alternativas": {
+                      "A": "Manusear os módulos de RAM tocando diretamente nos contatos dourados para testar a firmeza do encaixe.",
+                      "B": "Trabalhar sobre carpete sintético com o equipamento ligado na tomada sem aterramento.",
+                      "C": "Utilizar pulseira antiestática devidamente aterrada, desligar o equipamento da rede elétrica e segurar placas e módulos apenas pelas bordas.",
+                      "D": "Aplicar ar comprimido úmido diretamente nos pinos do soquete da CPU enquanto energizado.",
+                      "E": "Remover a bateria CMOS enquanto o sistema operacional grava atualizações de firmware."
+                    },
+                    "gabarito": "C",
+                    "explicacao": "Para mitigar ESD, deve-se desligar o equipamento da energia, descarregar a estática usando pulseira/manta antiestática aterrada e segurar componentes eletrônicos apenas pelas bordas, evitando tocar nos contatos metálicos e trilhas."
+                  },
+                  {
+                    "id": "ati_1_2_q7",
+                    "numero": 7,
+                    "enunciado": "Um computador utilizado para edição multimídia passou a reduzir drasticamente o clock do processador durante renderizações longas e, em seguida, desligar-se subitamente. Ao inspecionar o interior do gabinete, constatou-se grande acúmulo de poeira obstruindo o dissipador e pasta térmica completamente ressecada. O comportamento observado no processador antes do desligamento denomina-se:",
+                    "alternativas": {
+                      "A": "Overclocking dinâmico.",
+                      "B": "Thermal throttling (estrangulamento térmico).",
+                      "C": "Paging fault.",
+                      "D": "DMA burst.",
+                      "E": "Hot-swapping."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Thermal throttling é o mecanismo de autoproteção pelo qual a CPU reduz sua frequência (clock) e tensão ao atingir temperaturas críticas; se a temperatura continuar subindo acima do limite máximo (TjMax), ocorre o desligamento térmico de segurança."
+                  },
+                  {
+                    "id": "ati_1_2_q8",
+                    "numero": 8,
+                    "enunciado": "Sobre a comparação entre as tabelas de partição MBR (Master Boot Record) e GPT (GUID Partition Table), analise as afirmativas abaixo:\nI. No padrão MBR, é possível criar diretamente até 4 partições primárias, sendo necessário recorrer a uma partição estendida para subdividir em unidades lógicas.\nII. O padrão GPT armazena uma cópia de segurança da tabela de partições no final do disco e utiliza verificação CRC32 para detectar corrupção de cabeçalho.\nIII. O padrão MBR suporta nativamente volumes individuais de até 16 TB em sistemas de 64 bits.\nEstá(ão) correta(s) apenas a(s) afirmativa(s):",
+                    "alternativas": {
+                      "A": "I.",
+                      "B": "I e II.",
+                      "C": "II e III.",
+                      "D": "I e III.",
+                      "E": "I, II e III."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "I e II estão corretas. III está incorreta porque o limite de endereçamento de 32 bits do MBR restringe discos a no máximo 2 TB (e não 16 TB)."
+                  },
+                  {
+                    "id": "ati_1_2_q9",
+                    "numero": 9,
+                    "enunciado": "Durante a resolução sistemática de problemas (troubleshooting) em um parque de máquinas com falhas aleatórias de congelamento e reinicialização em ambiente Linux/Windows, o analista suspeita de defeito físico nos pentes de memória RAM. A ferramenta padrão mais indicada para realizar teste exaustivo de leitura e escrita nos endereços da memória física antes mesmo do carregamento do sistema operacional é:",
+                    "alternativas": {
+                      "A": "nslookup.",
+                      "B": "MemTest86 (ou Diagnóstico de Memória do Windows em pré-boot).",
+                      "C": "traceroute.",
+                      "D": "chmod.",
+                      "E": "wireshark."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Ferramentas como MemTest86 executam em ambiente pré-boot diretamente sobre a memória física, aplicando padrões de teste para detectar células/endereços defeituosos de RAM."
+                  },
+                  {
+                    "id": "ati_1_2_q10",
+                    "numero": 10,
+                    "enunciado": "Em distribuições Linux baseadas em Debian/Ubuntu, ao instalar ou atualizar aplicativos e bibliotecas a partir de repositórios configurados, o administrador utiliza ferramentas que resolvem automaticamente dependências entre pacotes. Qual comando atualiza a lista local de índices de pacotes e instala um pacote chamado 'nginx'?",
+                    "alternativas": {
+                      "A": "apt update && apt install nginx",
+                      "B": "dpkg --purge nginx",
+                      "C": "systemctl format nginx",
+                      "D": "fdisk -l nginx",
+                      "E": "rpm --erase nginx"
+                    },
+                    "gabarito": "A",
+                    "explicacao": "No Debian/Ubuntu, `apt update` baixa os índices atualizados dos repositórios e `apt install <pacote>` instala o pacote resolvendo e baixando todas as suas dependências automaticamente (ao contrário do `dpkg -i`, que não resolve dependências remotas)."
+                  },
+                  {
+                    "id": "ati_1_2_q11",
+                    "numero": 11,
+                    "enunciado": "Um analista precisa preparar uma unidade externa para transferir arquivos de imagem de sistema operacional com tamanho individual de 6,5 GB entre estações Windows e Linux. Ao tentar copiar o arquivo para um pendrive formatado em FAT32, o sistema operacional recusa a operação. O motivo técnico e a solução adequada são:",
+                    "alternativas": {
+                      "A": "O FAT32 limita arquivos individuais a no máximo 4 GB; deve-se formatar a unidade com exFAT ou NTFS.",
+                      "B": "O FAT32 só funciona em portas USB 3.0; deve-se conectar na porta USB 2.0.",
+                      "C": "O sistema FAT32 não suporta gravação de arquivos executáveis ou ISO; deve-se usar FAT16.",
+                      "D": "O arquivo excede o limite de 1 TB do sistema exFAT.",
+                      "E": "É necessário converter o pendrive para tabela GPT mantendo o sistema FAT32."
+                    },
+                    "gabarito": "A",
+                    "explicacao": "O sistema de arquivos FAT32 possui limite máximo de 4 GB (menos 1 byte) por arquivo individual. Para arquivos maiores (como ISOs de 6,5 GB) com compatibilidade entre Windows e Linux modernos, recomenda-se exFAT ou NTFS."
+                  },
+                  {
+                    "id": "ati_1_2_q12",
+                    "numero": 12,
+                    "enunciado": "No processo de instalação e configuração de drivers de dispositivos em ambiente corporativo Windows 10/11, a política de assinatura digital de drivers tem como objetivo principal:",
+                    "alternativas": {
+                      "A": "Aumentar a velocidade de rotação dos discos rígidos SATA.",
+                      "B": "Garantir a autenticidade do fabricante e a integridade do código executado em modo kernel, prevenindo a carga de drivers adulterados ou maliciosos.",
+                      "C": "Converter automaticamente drivers de 32 bits para 64 bits em tempo de execução.",
+                      "D": "Liberar espaço na memória cache L2 do processador.",
+                      "E": "Substituir a necessidade de tabela de partições GPT."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Drivers em sistemas modernos executam em modo privilegiado (kernel mode). A assinatura digital garante que o driver veio de um publicador confiável e não foi modificado após a assinatura."
+                  },
+                  {
+                    "id": "ati_1_2_q13",
+                    "numero": 13,
+                    "enunciado": "Ao atualizar o firmware BIOS/UEFI de um servidor de produção, qual cuidado operacional é considerado crítico para evitar que a placa-mãe fique permanentemente inoperante durante a gravação da memória Flash?",
+                    "alternativas": {
+                      "A": "Remover todos os módulos de memória RAM antes de iniciar o utilitário de atualização.",
+                      "B": "Assegurar alimentação elétrica contínua (preferencialmente via nobreak/UPS) e verificar a exata compatibilidade do arquivo de firmware com o modelo e revisão da placa-mãe.",
+                      "C": "Desconectar o cabo de vídeo e executar o processo com o computador desligado.",
+                      "D": "Alterar o sistema de arquivos do disco principal para FAT12.",
+                      "E": "Desabilitar a ventilação do processador para acelerar a gravação."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "A interrupção de energia durante a gravação da memória Flash do BIOS/UEFI corrompe o firmware de boot, podendo inutilizar a placa-mãe (brick). Por isso exige-se energia estável (nobreak) e imagem exata do fabricante."
+                  },
+                  {
+                    "id": "ati_1_2_q14",
+                    "numero": 14,
+                    "enunciado": "Um usuário relata que seu notebook está lento e com uso constante de 100% do disco no Gerenciador de Tarefas do Windows, mesmo com poucos aplicativos abertos. Ao verificar a configuração física, o técnico constata que o equipamento possui apenas 4 GB de RAM e um HDD mecânico de 5.400 RPM. A combinação de diagnóstico e melhoria de hardware mais eficaz para esse caso é:",
+                    "alternativas": {
+                      "A": "Excesso de paginação em memória virtual no HDD lento; expandir a memória RAM e substituir o HDD por um SSD.",
+                      "B": "Defeito na placa de som integrada; instalar placa de vídeo dedicada.",
+                      "C": "Capacidade insuficiente da bateria CMOS; trocar a fonte externa.",
+                      "D": "Falta de atualização no driver do mouse; desativar a porta USB.",
+                      "E": "Uso de cabo de rede Cat5e em vez de Cat6; trocar o switch."
+                    },
+                    "gabarito": "A",
+                    "explicacao": "Com pouca RAM (4 GB), o sistema recorre intensamente à memória virtual (pagefile) gravada no disco. Em um HDD mecânico de 5.400 RPM, o IOPS baixo satura o disco em 100%. Aumentar a RAM e migrar para SSD resolve diretamente o gargalo."
+                  },
+                  {
+                    "id": "ati_1_2_q15",
+                    "numero": 15,
+                    "enunciado": "De acordo com as boas práticas de metodologia estruturada de suporte e troubleshooting em TI, após o técnico formular uma hipótese para a causa de um defeito e aplicar a correção em uma estação de trabalho, quais devem ser as duas etapas finais antes do encerramento do chamado?",
+                    "alternativas": {
+                      "A": "Descartar os registros do atendimento e formatar o disco secundário.",
+                      "B": "Verificar a funcionalidade completa do sistema (incluindo medidas preventivas) e documentar as descobertas, ações executadas e resultados.",
+                      "C": "Reiniciar o servidor de domínio da rede e alterar todas as senhas dos usuários.",
+                      "D": "Desativar os logs de eventos para economizar espaço em disco.",
+                      "E": "Substituir preventivamente todos os cabos de rede do prédio."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Nas metodologias padrão de troubleshooting (CompTIA/ITIL), após implementar a solução deve-se validar a funcionalidade total do ambiente e documentar causa raiz e procedimento na base de conhecimento/chamado."
+                  }
+                ]
               },
               {
                 "id": "ati_1_3",
-                "texto": "1.3. Sistemas operacionais Windows e Linux: instalação, configuração, administração e principais comandos."
+                "texto": "1.3. Sistemas operacionais Windows e Linux: instalação, configuração, administração e principais comandos.",
+                "conteudo": {
+                  "titulo": "1.3. Sistemas Operacionais Windows e Linux: Instalação, Configuração, Administração e Principais Comandos",
+                  "resumo": "Arquitetura de SO (Kernel, Processos vs. Threads, Memória Virtual/Swap, Sistemas de Arquivos NTFS/EXT4), administração Windows (PowerShell, CMD, Serviços, Registro, Event Viewer) e Linux (FHS, permissões chmod/chown, systemd, rede e manipulação de textos/arquivos).",
+                  "secoes": [
+                    {
+                      "titulo": "1. Conceitos de Sistemas Operacionais: Processos, Threads e Memória",
+                      "pontos": [
+                        "Kernel e Modos de Execução: Modo Usuário (User Mode, acesso restrito) e Modo Núcleo/Kernel (Kernel Mode, acesso privilegiado ao hardware via chamadas de sistema / syscalls).",
+                        "Processos vs. Threads: um Processo possui espaço de endereçamento isolado (memória, descritores de arquivos). Threads de um mesmo processo COMPARTILHAM código, dados globais e arquivos abertos, mas possuem pilha (stack) e registradores próprios — tornando a troca de contexto entre threads muito mais rápida.",
+                        "Memória Virtual e Paginação: divide a memória em páginas; no Linux a área de troca em disco chama-se Swap (partição ou arquivo); no Windows chama-se arquivo de paginação (pagefile.sys). Algoritmos clássicos de substituição de páginas: FIFO, LRU (Least Recently Used — descarta a página há mais tempo sem uso) e Relógio/Segunda Chance.",
+                        "Sistemas de Arquivos: Windows usa NTFS (suporta ACLs granulares, criptografia EFS, compressão, journaling, arquivos > 4 GB) e FAT32/exFAT. Linux usa principalmente EXT4 (journaling, suporte a grandes volumes, compatível com EXT3/EXT2) e XFS."
+                      ]
+                    },
+                    {
+                      "titulo": "2. Linux: Estrutura de Diretórios (FHS), Permissões e Administração",
+                      "diagrama": "windows_linux",
+                      "pontos": [
+                        "Hierarquia FHS: `/` (raiz), `/etc` (arquivos de configuração), `/var` (logs em `/var/log`, filas, caches), `/home` (pastas de usuários), `/root` (pasta do administrador), `/bin` e `/usr/bin` (comandos de usuário), `/sbin` (administração), `/dev` (dispositivos), `/proc` (informações virtuais do kernel/processos), `/tmp` (temporários).",
+                        "Permissões Octais (`chmod`): Read (r = 4), Write (w = 2), Execute (x = 1). Três grupos: Dono (u), Grupo (g), Outros (o). Ex.: `chmod 755` = `rwxr-xr-x`; `chmod 640` = `rw-r-----`.",
+                        "Proprietário (`chown`) e Superusuário (`sudo`/`su`): `chown usuario:grupo arquivo` altera dono e grupo; `sudo` executa comando pontual com privilégio administrativo registrando auditoria.",
+                        "Serviços e Processos (`systemd`): `systemctl start|stop|restart|status|enable <servico>`, `ps aux` / `top` / `htop` (listar/monitorar processos), `kill -9 <PID>` (SIGKILL — força encerramento imediato) vs. `kill -15 <PID>` (SIGTERM — encerramento gracioso)."
+                      ]
+                    },
+                    {
+                      "titulo": "3. Principais Comandos Linux (Cobrança Frequente em Provas)",
+                      "pontos": [
+                        "Arquivos e Diretórios: `ls -la` (lista detalhada inclusive ocultos `.`), `cd`, `pwd` (caminho atual), `cp -r` (copiar), `mv` (mover/renomear), `rm -rf` (remover recursivo/forçado), `mkdir -p`, `ln -s` (link simbólico).",
+                        "Leitura e Filtros de Texto: `cat` (exibe conteúdo), `head` (primeiras linhas), `tail -f` (últimas linhas em tempo real — ótimo para logs), `grep` (busca por padrão/regex), `wc -l` (conta linhas), `less`/`more` (paginação), `|` (pipe: redireciona saída padrão de um comando para entrada de outro).",
+                        "Rede e Diagnóstico: `ip addr` / `ifconfig` (IPs e interfaces), `ping` (testa conectividade via ICMP), `ss -tulnp` / `netstat` (portas abertas e conexões), `traceroute` (rota até o destino), `dig` / `nslookup` (consulta DNS), `curl` / `wget` (requisições HTTP/download).",
+                        "Sistema e Disco: `df -h` (espaço livre em sistemas de arquivos montados), `du -sh` (tamanho ocupado por diretório), `free -h` (uso de RAM e Swap), `uname -a` (versão do kernel), `whoami` (usuário atual), `tar -czvf` / `tar -xzvf` (compactar/descompactar `.tar.gz`)."
+                      ]
+                    },
+                    {
+                      "titulo": "4. Administração Windows (CMD, PowerShell e Ferramentas Nativas)",
+                      "pontos": [
+                        "Ferramentas de Diagnóstico e Administração: Gerenciador de Tarefas (`Ctrl+Shift+Esc` — CPU, RAM, inicialização, processos), Monitor de Recursos (`resmon`), Visualizador de Eventos (`eventvwr.msc` — logs de Sistema, Aplicativo e Segurança), Editor de Registro (`regedit`), Serviços (`services.msc`), Editor de Política de Grupo Local (`gpedit.msc`).",
+                        "Comandos CMD / Rede: `ipconfig /all` (IP, máscara, gateway, DNS, MAC), `ipconfig /flushdns` (limpa cache DNS), `tracert` (rota até destino), `nslookup` (DNS), `netstat -ano` (portas e PID), `sfc /scannow` (verifica e repara arquivos protegidos do sistema), `chkdsk` (verifica integridade do disco/NTFS), `robocopy` (cópia robusta).",
+                        "PowerShell: baseado em objetos .NET usando padrão Verbo-Substantivo (cmdlets), ex.: `Get-Process`, `Get-Service`, `Restart-Service`, `Test-NetConnection`, `Get-EventLog` / `Get-WinEvent`."
+                      ]
+                    }
+                  ],
+                  "dica_banca": "No Linux, o IDECAN cobra com frequência: (1) significado de `tail`, `grep`, `ping`, `whoami`, `chmod` (cálculo octal 4-2-1), `chown` e diretórios `/etc` e `/var/log`; (2) Swap como memória virtual no Linux; (3) diferença entre processos e threads; e (4) no Windows, ferramentas nativas (`Ctrl+Shift+Esc` Gerenciador de Tarefas, Event Viewer, `ipconfig`, `sfc /scannow`) e propriedades do NTFS."
+                },
+                "questoes": [
+                  {
+                    "id": "ati_1_3_q1",
+                    "numero": 1,
+                    "enunciado": "A respeito de comandos que o usuário pode executar no terminal em sistemas operacionais Linux, analise as afirmativas abaixo:\nI. O comando tail, ao ser utilizado juntamente com a indicação do nome de um arquivo, é capaz de exibir em tela as últimas linhas do conteúdo deste arquivo.\nII. Quando desejamos enviar um pacote ICMP para um determinado host utilizamos o comando ping.\nIII. O comando whoami exibe o nome do usuário que se encontra atualmente logado no sistema operacional.\nAssinale:",
+                    "alternativas": {
+                      "A": "se somente as afirmativas I e III estiverem corretas.",
+                      "B": "se somente a afirmativa I estiver correta.",
+                      "C": "se somente a afirmativa III estiver correta.",
+                      "D": "se somente as afirmativas I e II estiverem corretas.",
+                      "E": "se todas as afirmativas estiverem corretas."
+                    },
+                    "gabarito": "E",
+                    "explicacao": "Questão real IDECAN (IFPB). Todas estão corretas: `tail` mostra as últimas linhas (muito usado com `-f` em logs); `ping` envia pacotes ICMP Echo Request; `whoami` imprime o nome do usuário efetivo atual."
+                  },
+                  {
+                    "id": "ati_1_3_q2",
+                    "numero": 2,
+                    "enunciado": "Durante a implementação de uma aplicação com requisitos de paralelismo e alto desempenho, um analista orienta sua equipe a distinguir entre processos e threads como estratégia de otimização da alocação de recursos. Considerando a arquitetura de sistemas operacionais modernos, é correto afirmar que:",
+                    "alternativas": {
+                      "A": "o escalonamento de processos é mais eficiente do que o de threads, pois exige menos mudanças de contexto.",
+                      "B": "um processo compartilha seu espaço de endereçamento com outros processos pertencentes ao mesmo grupo de execução.",
+                      "C": "uma thread compartilha com as demais do mesmo processo recursos como código, dados e arquivos abertos.",
+                      "D": "threads de um mesmo processo possuem identificadores de processo distintos e independentes.",
+                      "E": "a criação de threads consome mais tempo e recursos do que a criação de processos independentes."
+                    },
+                    "gabarito": "C",
+                    "explicacao": "Questão real IDECAN (IFPA 2025). Threads do mesmo processo compartilham código, espaço de endereçamento de dados globais e descritores de arquivos abertos, mantendo exclusivos apenas seus registradores, contador de programa e pilha."
+                  },
+                  {
+                    "id": "ati_1_3_q3",
+                    "numero": 3,
+                    "enunciado": "Uma das utilidades da memória virtual é fazer uso de memória secundária quando a quantidade de memória principal (RAM) não é suficiente para atender às demandas do sistema. A respeito deste recurso, assinale a alternativa que indica corretamente o nome utilizado para identificar essa área de troca em sistemas operacionais Linux:",
+                    "alternativas": {
+                      "A": "Swap",
+                      "B": "Firmware",
+                      "C": "Volátil",
+                      "D": "DIMM",
+                      "E": "ROM"
+                    },
+                    "gabarito": "A",
+                    "explicacao": "Questão real IDECAN (IFPB). Em sistemas Linux, a área de disco reservada para memória virtual (paginação/troca) é denominada Swap (seja em partição dedicada ou swapfile)."
+                  },
+                  {
+                    "id": "ati_1_3_q4",
+                    "numero": 4,
+                    "enunciado": "Durante a análise de desempenho de um sistema operacional multitarefa em um ambiente de laboratório, identificou-se que o número de faltas de página estava excessivamente alto. Para mitigar esse comportamento, sugeriu-se adotar uma estratégia de substituição de páginas que utilize diretamente a informação sobre o tempo do último uso da página na memória. A política de gerenciamento de memória que corresponde a esse critério é:",
+                    "alternativas": {
+                      "A": "substituição segundo o algoritmo First-In First-Out (FIFO), que retira a página mais antiga independentemente de uso.",
+                      "B": "substituição de página aleatória, sem consideração do histórico de acesso.",
+                      "C": "substituição baseada na frequência de acesso das páginas mais recentemente utilizadas.",
+                      "D": "substituição por aproximação de LRU utilizando o algoritmo de segunda chance com bit de modificação.",
+                      "E": "substituição segundo o algoritmo Least Recently Used (LRU), que descarta a página que não é usada há mais tempo."
+                    },
+                    "gabarito": "E",
+                    "explicacao": "Questão real IDECAN (IFPA 2025). O algoritmo LRU (Least Recently Used) seleciona para substituição a página cujo último acesso ocorreu há mais tempo."
+                  },
+                  {
+                    "id": "ati_1_3_q5",
+                    "numero": 5,
+                    "enunciado": "Um analista utiliza um computador com Windows 11 e precisa verificar em tempo real o consumo individual de CPU por processo, identificar qual aplicativo está utilizando maior quantidade de memória RAM e encerrar forçosamente um programa que apresenta interface congelada, constituindo funcionalidade nativa acessível pelo atalho Ctrl+Shift+Esc denominada:",
+                    "alternativas": {
+                      "A": "Painel de Controle.",
+                      "B": "Gerenciador de Tarefas.",
+                      "C": "PowerShell.",
+                      "D": "Configurações do Sistema.",
+                      "E": "Monitor de Recursos."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Questão real IDECAN (PROCON/RJ 2025). O atalho Ctrl+Shift+Esc abre diretamente o Gerenciador de Tarefas no Windows."
+                  },
+                  {
+                    "id": "ati_1_3_q6",
+                    "numero": 6,
+                    "enunciado": "Ao administrar um servidor Linux Ubuntu, o analista precisa alterar as permissões de um script chamado 'backup.sh' de modo que: o proprietário tenha permissão total (leitura, escrita e execução); o grupo possa apenas ler e executar; e os demais usuários não tenham nenhuma permissão. O comando correto usando notação octal é:",
+                    "alternativas": {
+                      "A": "chmod 750 backup.sh",
+                      "B": "chmod 764 backup.sh",
+                      "C": "chmod 640 backup.sh",
+                      "D": "chmod 755 backup.sh",
+                      "E": "chown 750 backup.sh"
+                    },
+                    "gabarito": "A",
+                    "explicacao": "Na notação octal Linux: r=4, w=2, x=1. Dono: rwx = 4+2+1 = 7; Grupo: r-x = 4+0+1 = 5; Outros: --- = 0. Logo, `chmod 750 backup.sh`. (`chown` altera proprietário/grupo, não permissões)."
+                  },
+                  {
+                    "id": "ati_1_3_q7",
+                    "numero": 7,
+                    "enunciado": "De acordo com o padrão de hierarquia de sistemas de arquivos do Linux (FHS — Filesystem Hierarchy Standard), em quais diretórios encontram-se tipicamente, respectivamente, os arquivos de configuração do sistema/serviços e os arquivos de log variáveis do sistema?",
+                    "alternativas": {
+                      "A": "/bin e /tmp",
+                      "B": "/etc e /var/log",
+                      "C": "/home e /dev",
+                      "D": "/proc e /boot",
+                      "E": "/sbin e /mnt"
+                    },
+                    "gabarito": "B",
+                    "explicacao": "No FHS do Linux, `/etc` concentra os arquivos de configuração de sistema e serviços (ex.: `/etc/fstab`, `/etc/ssh/sshd_config`), enquanto `/var/log` armazena os logs variáveis de sistema e aplicações."
+                  },
+                  {
+                    "id": "ati_1_3_q8",
+                    "numero": 8,
+                    "enunciado": "Um administrador de sistemas Linux precisa inspecionar o arquivo '/var/log/syslog' filtrando em tempo real apenas as linhas que contenham a palavra 'error' (ignorando maiúsculas/minúsculas). A combinação correta de comandos utilizando pipe (|) é:",
+                    "alternativas": {
+                      "A": "tail -f /var/log/syslog | grep -i error",
+                      "B": "head -n 1 /var/log/syslog | chmod +x error",
+                      "C": "df -h /var/log/syslog | mkdir error",
+                      "D": "ps aux /var/log/syslog | kill -9 error",
+                      "E": "ls -la /var/log/syslog | whoami error"
+                    },
+                    "gabarito": "A",
+                    "explicacao": "`tail -f` acompanha continuamente novas linhas adicionadas ao final do arquivo de log, e o pipe `|` envia essa saída para `grep -i error`, que filtra a palavra 'error' de forma case-insensitive (`-i`)."
+                  },
+                  {
+                    "id": "ati_1_3_q9",
+                    "numero": 9,
+                    "enunciado": "Em distribuições Linux modernas que utilizam o gerenciador de sistema e serviços systemd, qual comando deve ser executado para verificar o estado atual do serviço 'postgresql' e garantir que ele seja iniciado automaticamente sempre que o servidor for reiniciado?",
+                    "alternativas": {
+                      "A": "systemctl status postgresql e systemctl enable postgresql",
+                      "B": "service postgresql kill e apt remove postgresql",
+                      "C": "chmod +x postgresql e ping postgresql",
+                      "D": "systemctl disable postgresql e systemctl mask postgresql",
+                      "E": "top -u postgresql e cat /etc/postgresql"
+                    },
+                    "gabarito": "A",
+                    "explicacao": "No `systemd`, `systemctl status <serviço>` exibe o estado atual e últimos logs; `systemctl enable <serviço>` habilita a inicialização automática no boot (ao contrário de `disable` e `mask`)."
+                  },
+                  {
+                    "id": "ati_1_3_q10",
+                    "numero": 10,
+                    "enunciado": "Ao investigar falhas de inicialização em uma estação Windows 11, o analista precisa verificar os registros detalhados de erros de sistema e tentativas de logon, bem como verificar e restaurar arquivos protegidos do sistema operacional corrompidos. As ferramentas adequadas para essas duas tarefas são, respectivamente:",
+                    "alternativas": {
+                      "A": "Bloco de Notas e desfragmentador de registro.",
+                      "B": "Visualizador de Eventos (eventvwr.msc) e comando 'sfc /scannow' em prompt elevado.",
+                      "C": "Calculadora e comando 'ipconfig /release'.",
+                      "D": "Gerenciador de Impressão e comando 'mkdir /system'.",
+                      "E": "Paint e comando 'tracert localhost'."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "O Visualizador de Eventos (`eventvwr.msc`) centraliza logs de Sistema, Segurança e Aplicativos; o utilitário System File Checker (`sfc /scannow`) verifica a integridade dos arquivos protegidos do Windows e substitui cópias corrompidas."
+                  },
+                  {
+                    "id": "ati_1_3_q11",
+                    "numero": 11,
+                    "enunciado": "Sobre o comando `df -h` e o comando `free -h` executados no terminal de um servidor Linux, assinale a alternativa que descreve corretamente suas finalidades:",
+                    "alternativas": {
+                      "A": "`df -h` exibe o espaço usado e disponível nos sistemas de arquivos montados; `free -h` exibe o uso da memória RAM e da área de Swap em formato legível.",
+                      "B": "`df -h` apaga arquivos duplicados no diretório atual; `free -h` libera o cache DNS do navegador.",
+                      "C": "`df -h` lista usuários conectados via SSH; `free -h` encerra processos zumbis.",
+                      "D": "`df -h` configura interfaces de rede; `free -h` formata partições EXT4.",
+                      "E": "Ambos exibem exclusivamente o histórico de comandos digitados no shell Bash."
+                    },
+                    "gabarito": "A",
+                    "explicacao": "`df` (disk free) mostra a ocupação das partições/sistemas de arquivos montados, e `free` exibe memória RAM física, buffers/cache e Swap. A flag `-h` (human-readable) formata os valores em KB, MB, GB."
+                  },
+                  {
+                    "id": "ati_1_3_q12",
+                    "numero": 12,
+                    "enunciado": "Em relação ao sistema de arquivos NTFS (New Technology File System), amplamente utilizado em servidores e estações Windows, é correto afirmar que ele:",
+                    "alternativas": {
+                      "A": "não suporta arquivos individuais maiores que 4 GB.",
+                      "B": "oferece suporte a listas de controle de acesso (ACLs) para permissões granulares, journaling para recuperação após falhas, compressão e criptografia de arquivos (EFS).",
+                      "C": "é incompatível com sistemas operacionais de 64 bits.",
+                      "D": "não permite definir cotas de disco para usuários.",
+                      "E": "armazena nomes de arquivos limitados a 8 caracteres mais 3 de extensão."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "O NTFS suporta arquivos e volumes muito maiores que 4 GB, possui journaling (registro transacional que garante consistência em quedas de energia), permissões via ACLs, cotas de disco, compressão nativa e EFS."
+                  },
+                  {
+                    "id": "ati_1_3_q13",
+                    "numero": 13,
+                    "enunciado": "Ao executar uma ferramenta de diagnóstico de rede em uma estação Windows, o usuário percebe que consegue acessar um servidor pelo endereço IP, mas falha ao tentar acessá-lo pelo nome de domínio recém-alterado no DNS interno. Qual comando no Prompt de Comando limpa o cache local de resolução de nomes DNS da estação?",
+                    "alternativas": {
+                      "A": "ipconfig /flushdns",
+                      "B": "netstat -r",
+                      "C": "ping -t 127.0.0.1",
+                      "D": "chkdsk /f",
+                      "E": "tasklist /svc"
+                    },
+                    "gabarito": "A",
+                    "explicacao": "`ipconfig /flushdns` limpa o cache local do cliente DNS do Windows, forçando novas consultas aos servidores DNS configurados."
+                  },
+                  {
+                    "id": "ati_1_3_q14",
+                    "numero": 14,
+                    "enunciado": "Um administrador Linux precisa encerrar um processo travado de PID 4820 que não responde ao sinal padrão de término gracioso (`SIGTERM` / sinal 15). O comando que envia o sinal `SIGKILL` (sinal 9), forçando o kernel a encerrar imediatamente o processo, é:",
+                    "alternativas": {
+                      "A": "kill -9 4820",
+                      "B": "nice -9 4820",
+                      "C": "cd -9 4820",
+                      "D": "pwd 4820",
+                      "E": "tar -9 4820"
+                    },
+                    "gabarito": "A",
+                    "explicacao": "`kill -9 <PID>` (ou `kill -SIGKILL <PID>`) envia o sinal 9 que não pode ser capturado nem ignorado pelo processo, encerrando-o imediatamente no kernel."
+                  },
+                  {
+                    "id": "ati_1_3_q15",
+                    "numero": 15,
+                    "enunciado": "No PowerShell do Windows, os comandos internos (cmdlets) seguem uma convenção estruturada de nomenclatura e trabalham passando objetos completos pelo pipeline (`|`), e não apenas texto puro. Qual cmdlet lista os serviços do sistema operacional e seus respectivos estados?",
+                    "alternativas": {
+                      "A": "Get-Service",
+                      "B": "Show-Services-All",
+                      "C": "List-Daemon",
+                      "D": "Read-ServiceStatus",
+                      "E": "Run-Tasklist"
+                    },
+                    "gabarito": "A",
+                    "explicacao": "Os cmdlets do PowerShell seguem o padrão Verbo-Substantivo no singular: `Get-Service` lista os serviços do Windows; `Get-Process` lista processos; `Restart-Service` reinicia um serviço."
+                  }
+                ]
               },
               {
                 "id": "ati_1_4",
-                "texto": "1.4. Administração de servidores; virtualização; computação em nuvem (IaaS, PaaS e SaaS)."
+                "texto": "1.4. Administração de servidores; virtualização; computação em nuvem (IaaS, PaaS e SaaS).",
+                "conteudo": {
+                  "titulo": "1.4. Administração de Servidores; Virtualização; Computação em Nuvem (IaaS, PaaS e SaaS)",
+                  "resumo": "Administração de servidores (AD/LDAP, DNS, DHCP, arquivos, RAID, alta disponibilidade), Virtualização (Hypervisors Tipo 1 e Tipo 2, Snapshots, Migração ao Vivo, Containers Docker vs. VMs) e Computação em Nuvem (IaaS, PaaS, SaaS; nuvem pública, privada e híbrida; elasticidade).",
+                  "secoes": [
+                    {
+                      "titulo": "1. Administração de Servidores, Armazenamento (RAID) e Alta Disponibilidade",
+                      "pontos": [
+                        "Serviços Centrais em Rede Corporativa: Active Directory / LDAP (autenticação centralizada, políticas de grupo GPO e diretórios), DHCP (atribuição dinâmica de IP), DNS (resolução de nomes), Servidor de Arquivos (SMB/Samba no Linux/Windows, NFS) e Proxy/Web.",
+                        "Níveis de RAID (Redundant Array of Independent Disks): RAID 0 (Striping — soma capacidade e melhora desempenho, SEM tolerância a falhas); RAID 1 (Mirroring/Espelhamento — 2 discos, tolera falha de 1 disco, 50% de capacidade útil); RAID 5 (Striping com paridade distribuída — mínimo 3 discos, tolera falha de 1 disco); RAID 6 (dupla paridade — mínimo 4 discos, tolera falha de até 2 discos); RAID 10 / 1+0 (espelhamento + striping — mínimo 4 discos, alto desempenho e tolerância).",
+                        "Alta Disponibilidade (HA) e Balanceamento: Clusters ativo-ativo / ativo-passivo (failover automático), fontes redundantes, UPS/Nobreak, Load Balancers para distribuir requisições entre múltiplos servidores."
+                      ]
+                    },
+                    {
+                      "titulo": "2. Virtualização: Hypervisors Tipo 1 vs. Tipo 2 e Containers",
+                      "pontos": [
+                        "Virtualização de Hardware: permite executar múltiplas Máquinas Virtuais (VMs) isoladas sobre um único servidor físico, otimizando hardware, reduzindo custos e facilitando backup/recuperação.",
+                        "Hypervisor Tipo 1 (Bare-Metal): instala-se diretamente sobre o hardware físico, sem SO hospedeiro intermediário (maior desempenho e segurança para data centers). Exemplos: VMware ESXi, Microsoft Hyper-V (arquitetura bare-metal), KVM, Xen.",
+                        "Hypervisor Tipo 2 (Hosted): executa como aplicação sobre um sistema operacional hospedeiro (Windows/Linux/macOS), ideal para testes e estações. Exemplos: Oracle VirtualBox, VMware Workstation.",
+                        "Recursos de VMs: Snapshot (captura pontual do estado/disco da VM para retorno rápido antes de atualizações — não substitui backup!); Live Migration (vMotion) — move VM em execução entre hosts físicos sem queda; Overcommitment/Thin Provisioning (alocação sob demanda).",
+                        "VMs vs. Containers (ex.: Docker / Kubernetes): VMs virtualizam o hardware inteiro e cada VM carrega um Sistema Operacional completo (Guest OS), consumindo mais RAM/disco e demorando mais para iniciar. Containers compartilham o MESMO Kernel do SO hospedeiro, isolando apenas processos e dependências em espaço de usuário (muito mais leves, portáteis e rápidos)."
+                      ]
+                    },
+                    {
+                      "titulo": "3. Computação em Nuvem: Modelos de Serviço (IaaS, PaaS e SaaS)",
+                      "diagrama": "nuvem_virtualizacao",
+                      "pontos": [
+                        "Características Essenciais (NIST): Autoatendimento sob demanda, Amplo acesso pela rede, Pool de recursos (multitenancy), Elasticidade rápida (escalar para cima/baixo automaticamente) e Serviço mensurado (pay-as-you-go / pague pelo uso).",
+                        "IaaS (Infrastructure as a Service): o provedor entrega infraestrutura virtualizada (VMs, redes virtuais, storage). O cliente gerencia SO, patches, runtime, aplicações e dados. Ex.: AWS EC2, Azure Virtual Machines, Google Compute Engine.",
+                        "PaaS (Platform as a Service): o provedor gerencia infraestrutura, SO e runtime; o cliente foca apenas no código da aplicação e seus dados. Ex.: Azure App Service, Google App Engine, Heroku, bancos gerenciados.",
+                        "SaaS (Software as a Service): software pronto entregue pela internet via navegador/app; o provedor gerencia toda a pilha. O cliente apenas administra usuários e dados. Ex.: Microsoft 365, Google Workspace, Gmail, Zoom."
+                      ]
+                    },
+                    {
+                      "titulo": "4. Modelos de Implantação em Nuvem e Escalabilidade",
+                      "pontos": [
+                        "Nuvem Pública: infraestrutura compartilhada pertencente a provedor externo (AWS, Microsoft Azure, GCP), acessível pela internet.",
+                        "Nuvem Privada: infraestrutura dedicada exclusivamente a uma única organização (on-premises ou hospedada), oferecendo maior controle sobre conformidade e dados sensíveis.",
+                        "Nuvem Híbrida: combina nuvem privada (para dados críticos locais) com nuvem pública (para elasticidade/picos de demanda ou serviços específicos), interligadas por VPN ou links dedicados.",
+                        "Escalabilidade Vertical (Scale-Up) vs. Horizontal (Scale-Out): Vertical aumenta recursos de uma mesma máquina (mais CPU/RAM); Horizontal adiciona mais instâncias/nós em paralelo atrás de um balanceador de carga."
+                      ]
+                    }
+                  ],
+                  "dica_banca": "No IDECAN, o tema 1.4 costuma cair com questões de: (1) matriz de responsabilidade entre IaaS, PaaS e SaaS (quem gerencia o SO, patches e runtime em cada modelo?); (2) diferença entre Hypervisor Tipo 1 (Bare-Metal) e Tipo 2 (Hosted), e entre VMs e Containers; (3) características da nuvem segundo o NIST (elasticidade, pay-per-use); e (4) níveis de RAID (principalmente RAID 0, 1, 5 e 10)."
+                },
+                "questoes": [
+                  {
+                    "id": "ati_1_4_q1",
+                    "numero": 1,
+                    "enunciado": "Em ambiente de TI, as empresas buscam cada vez mais simplificar suas infraestruturas e cortar custos. Um bom exemplo disso ocorre com equipes que precisam homologar sistemas em diversas versões de sistemas operacionais dispondo de apenas um servidor físico. A técnica que permite instanciar diferentes sistemas operacionais isolados sobre o mesmo hardware físico denomina-se:",
+                    "alternativas": {
+                      "A": "Realidade aumentada.",
+                      "B": "Simulação.",
+                      "C": "Virtualização.",
+                      "D": "Emulação de barramento analógico.",
+                      "E": "Realidade virtual."
+                    },
+                    "gabarito": "C",
+                    "explicacao": "Questão real IDECAN (IFPB). A virtualização cria Máquinas Virtuais isoladas gerenciadas por um hypervisor, permitindo rodar múltiplos sistemas operacionais independentes sobre um único servidor físico."
+                  },
+                  {
+                    "id": "ati_1_4_q2",
+                    "numero": 2,
+                    "enunciado": "Um órgão público conta com múltiplos serviços rodando na nuvem do Azure. Nesse caso, é correto afirmar que a fabricante das soluções em nuvem é o(a):",
+                    "alternativas": {
+                      "A": "Dell.",
+                      "B": "Google.",
+                      "C": "Microsoft.",
+                      "D": "Oracle.",
+                      "E": "Amazon."
+                    },
+                    "gabarito": "C",
+                    "explicacao": "Questão real IDECAN (MPA 2024). O Microsoft Azure é a plataforma de computação em nuvem da Microsoft."
+                  },
+                  {
+                    "id": "ati_1_4_q3",
+                    "numero": 3,
+                    "enunciado": "A respeito de serviços que podem ser atribuídos a servidores que utilizam sistemas operacionais Linux, como a distribuição Debian, analise as afirmativas abaixo:\nI. Quando desejamos simular uma rede privada a partir de conexões pertencentes a uma rede pública criamos uma VPN, sendo possível utilizar soluções como o OpenVPN com OpenSSL.\nII. Quando desejamos compartilhar arquivos e impressoras de um servidor Linux para clientes Windows, podemos instalar o serviço Samba.\nIII. Em servidores Linux Debian, sistemas de arquivos como EXT3 e EXT4 são suportados nativamente pelo kernel.\nAssinale:",
+                    "alternativas": {
+                      "A": "se somente as afirmativas I e II estiverem corretas.",
+                      "B": "se somente a afirmativa I estiver correta.",
+                      "C": "se somente as afirmativas II e III estiverem corretas.",
+                      "D": "se somente as afirmativas I e III estiverem corretas.",
+                      "E": "se todas as afirmativas estiverem corretas."
+                    },
+                    "gabarito": "E",
+                    "explicacao": "Questão real IDECAN (IFPB). Todas as três afirmativas estão corretas: OpenVPN provê túneis VPN seguros; Samba implementa SMB/CIFS para interoperabilidade com Windows; EXT3/EXT4 são nativos do kernel Linux."
+                  },
+                  {
+                    "id": "ati_1_4_q4",
+                    "numero": 4,
+                    "enunciado": "Durante o planejamento da migração dos sistemas legislativos para computação em nuvem, o arquiteto de soluções explicou a diferença entre os modelos IaaS, PaaS e SaaS quanto à responsabilidade de gerenciamento. Caso a equipe deseje focar exclusivamente no desenvolvimento do código da aplicação e na gestão dos seus dados, delegando ao provedor de nuvem a administração do sistema operacional, das atualizações de segurança e do ambiente de execução (runtime), o modelo adequado é:",
+                    "alternativas": {
+                      "A": "IaaS (Infrastructure as a Service).",
+                      "B": "PaaS (Platform as a Service).",
+                      "C": "SaaS (Software as a Service).",
+                      "D": "On-Premises dedicado.",
+                      "E": "DaaS (Desktop as a Service)."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "No PaaS (Platform as a Service), o provedor gerencia hardware, rede, virtualização, sistema operacional e runtime/middleware; o cliente gerencia apenas sua aplicação e os dados. No IaaS o cliente ainda administra o SO; no SaaS o cliente só usa o software pronto."
+                  },
+                  {
+                    "id": "ati_1_4_q5",
+                    "numero": 5,
+                    "enunciado": "Ao projetar um datacenter corporativo para executar cargas críticas de produção em máquinas virtuais, o administrador de servidores optou por um Hypervisor Tipo 1 (Bare-Metal) em vez de um Hypervisor Tipo 2 (Hosted). Assinale a alternativa que apresenta corretamente a característica técnica do Hypervisor Tipo 1 e um exemplo válido:",
+                    "alternativas": {
+                      "A": "Executa como um programa comum dentro do Windows 11, sendo exemplo clássico o Oracle VirtualBox.",
+                      "B": "Executa diretamente sobre o hardware físico do servidor, sem depender de um sistema operacional hospedeiro completo intermediário, como o VMware ESXi.",
+                      "C": "Impede a criação de mais de duas máquinas virtuais por servidor físico.",
+                      "D": "Compartilha o mesmo kernel entre sistemas Windows e Linux dentro do mesmo contêiner.",
+                      "E": "Dispensa totalmente o uso de memória RAM física no servidor."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Hypervisores Tipo 1 (Bare-Metal), como VMware ESXi, KVM e Hyper-V, rodam diretamente sobre o hardware físico com menor sobrecarga (overhead) e maior desempenho/segurança. Tipo 2 (VirtualBox, VMware Workstation) roda sobre um SO hospedeiro."
+                  },
+                  {
+                    "id": "ati_1_4_q6",
+                    "numero": 6,
+                    "enunciado": "Uma equipe de desenvolvimento está avaliando migrar suas APIs de Máquinas Virtuais (VMs) tradicionais para Containers (como Docker). Considerando as diferenças arquiteturais entre VMs e Containers, é correto afirmar que:",
+                    "alternativas": {
+                      "A": "cada container inclui uma cópia completa e independente de um sistema operacional convidado (Guest OS) com seu próprio kernel.",
+                      "B": "containers compartilham o kernel do sistema operacional hospedeiro, isolando processos e dependências em espaço de usuário, o que reduz consumo de memória e tempo de inicialização.",
+                      "C": "máquinas virtuais iniciam mais rápido que containers porque emulam diretamente o BIOS/UEFI.",
+                      "D": "containers só podem ser executados em ambientes SaaS, sendo incompatíveis com servidores locais.",
+                      "E": "a tecnologia de containers elimina completamente a necessidade de CPU e memória RAM no host."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Containers virtualizam no nível do sistema operacional (compartilham o kernel do host usando namespaces e cgroups do Linux), sendo muito mais leves e rápidos no boot que VMs (que virtualizam hardware e carregam um Guest OS inteiro)."
+                  },
+                  {
+                    "id": "ati_1_4_q7",
+                    "numero": 7,
+                    "enunciado": "Para garantir tolerância a falhas e continuidade de serviço no armazenamento de um servidor de arquivos com 4 discos rígidos idênticos de 2 TB cada, o administrador deseja configurar um arranjo RAID que suporte a falha simultânea de um disco de cada par espelhado sem perda de dados e que ofereça ótimo desempenho de leitura/escrita, resultando em 4 TB de capacidade útil. O nível de RAID que atende exatamente a essa especificação é:",
+                    "alternativas": {
+                      "A": "RAID 0 (Striping).",
+                      "B": "RAID 10 (1+0).",
+                      "C": "JBOD simples.",
+                      "D": "RAID 0 com paridade dupla.",
+                      "E": "RAID 5 com apenas 2 discos."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "O RAID 10 (1+0) combina espelhamento (RAID 1) e distribuição em faixas (RAID 0) com mínimo de 4 discos, oferecendo 50% da capacidade bruta total (4 x 2 TB = 4 TB úteis), excelente IOPS e tolerância à falha de até 1 disco por espelho."
+                  },
+                  {
+                    "id": "ati_1_4_q8",
+                    "numero": 8,
+                    "enunciado": "Um órgão público precisa manter sua base de dados sigilosa hospedada em sua própria infraestrutura local (por exigência normativa), mas deseja conectar esse ambiente a uma nuvem pública para absorver picos sazonais de acesso durante transmissões ao vivo e consultas públicas. Esse modelo de implantação é denominado:",
+                    "alternativas": {
+                      "A": "Nuvem exclusivamente Privada.",
+                      "B": "Nuvem Híbrida.",
+                      "C": "Nuvem Comunitária desconectada.",
+                      "D": "Virtualização Tipo 2 local.",
+                      "E": "Arquitetura Monolítica Off-line."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "A Nuvem Híbrida integra infraestrutura de nuvem privada (ou local/on-premises) com nuvem pública por meio de tecnologia padronizada/VPN, permitindo portabilidade de dados e escalabilidade em picos (cloud bursting)."
+                  },
+                  {
+                    "id": "ati_1_4_q9",
+                    "numero": 9,
+                    "enunciado": "De acordo com a definição oficial do NIST para Computação em Nuvem, a capacidade de provisionar e liberar recursos computacionais (como instâncias de servidores) de forma rápida e automática, ajustando-se proporcionalmente à variação da demanda sem intervenção manual prolongada, corresponde à característica essencial de:",
+                    "alternativas": {
+                      "A": "Latência determinística.",
+                      "B": "Elasticidade rápida.",
+                      "C": "Monopólio de recursos.",
+                      "D": "Acoplamento rígido.",
+                      "E": "Provisionamento estático anual."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "As 5 características essenciais da nuvem segundo o NIST são: Autoatendimento sob demanda, Amplo acesso pela rede, Pool de recursos, Elasticidade rápida (crescer e encolher conforme demanda) e Serviço mensurado."
+                  },
+                  {
+                    "id": "ati_1_4_q10",
+                    "numero": 10,
+                    "enunciado": "Antes de aplicar uma atualização crítica no sistema operacional de uma máquina virtual em produção, o administrador gera um Snapshot da VM. Sobre o uso de Snapshots em ambientes virtualizados, é correto afirmar que:",
+                    "alternativas": {
+                      "A": "o snapshot substitui integralmente a política de backup em mídia externa ou nuvem, pois é imune a falhas físicas do storage.",
+                      "B": "o snapshot registra o estado pontual da VM (disco e, opcionalmente, memória) permitindo reverter rapidamente alterações em caso de falha na atualização, mas não deve substituir o backup.",
+                      "C": "manter dezenas de snapshots ativos indefinidamente em produção melhora o desempenho de escrita em disco da VM.",
+                      "D": "snapshots só funcionam quando o servidor físico está desligado da rede elétrica.",
+                      "E": "ao criar um snapshot, a máquina virtual é permanentemente convertida em container Docker."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Snapshot captura o estado de um ponto no tempo para reversão rápida (ex.: antes de um patch), mas depende do disco original/cadeia de arquivos delta — se o storage falhar, ambos se perdem. Além disso, muitos snapshots degradam I/O."
+                  },
+                  {
+                    "id": "ati_1_4_q11",
+                    "numero": 11,
+                    "enunciado": "Em um ambiente de servidores corporativos Windows com Active Directory (AD DS), o protocolo padrão utilizado para consultar e autenticar objetos no serviço de diretório (como usuários, grupos e unidades organizacionais) e o recurso usado para aplicar configurações padronizadas de segurança e restrições às estações do domínio são, respectivamente:",
+                    "alternativas": {
+                      "A": "SMTP e DHCP.",
+                      "B": "LDAP e GPO (Group Policy Object).",
+                      "C": "SNMP e RAID 0.",
+                      "D": "FTP e VLAN.",
+                      "E": "ICMP e NAT."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "O Active Directory utiliza LDAP (Lightweight Directory Access Protocol) para acesso ao diretório (além de Kerberos para autenticação) e GPOs (Objetos de Política de Grupo) para gerenciar configurações centralizadas de usuários e computadores."
+                  },
+                  {
+                    "id": "ati_1_4_q12",
+                    "numero": 12,
+                    "enunciado": "Um portal web legislativo hospedado em nuvem recebeu um aumento repentino de acessos simultâneos. Para atender ao pico de tráfego, a arquitetura foi configurada para adicionar automaticamente novas instâncias idênticas do servidor web atrás de um balanceador de carga (Load Balancer). Essa estratégia de crescimento é classificada como:",
+                    "alternativas": {
+                      "A": "Escalabilidade vertical (Scale-Up).",
+                      "B": "Escalabilidade horizontal (Scale-Out).",
+                      "C": "Desfragmentação de cluster.",
+                      "D": "Particionamento MBR.",
+                      "E": "Overclocking em nuvem."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Escalabilidade horizontal (Scale-Out) consiste em adicionar mais nós/instâncias em paralelo trabalhando sob um balanceador de carga. Escalabilidade vertical (Scale-Up) consiste em aumentar CPU/RAM de uma única máquina."
+                  },
+                  {
+                    "id": "ati_1_4_q13",
+                    "numero": 13,
+                    "enunciado": "Assinale a alternativa que apresenta apenas exemplos classificados como Software como Serviço (SaaS) na computação em nuvem:",
+                    "alternativas": {
+                      "A": "Amazon EC2, Google Compute Engine e VMware ESXi.",
+                      "B": "Google Workspace (Gmail/Docs), Microsoft 365 online e Zoom.",
+                      "C": "Azure Virtual Machines, discos gerenciados e roteadores virtuais.",
+                      "D": "Docker Engine, KVM e VirtualBox.",
+                      "E": "RAID 5, Active Directory local e switch L3."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Google Workspace, Microsoft 365 e Zoom entregam aplicações completas prontas para o usuário final via internet (SaaS). EC2 e Compute Engine são IaaS; ESXi/KVM/VirtualBox são hypervisors."
+                  },
+                  {
+                    "id": "ati_1_4_q14",
+                    "numero": 14,
+                    "enunciado": "Em um ambiente virtualizado de alta disponibilidade composto por um cluster de servidores físicos compartilhando um Storage (SAN/NAS), o recurso que permite mover uma máquina virtual em plena execução de um servidor físico para outro sem interromper o atendimento aos usuários (downtime zero) é conhecido como:",
+                    "alternativas": {
+                      "A": "Cold Boot.",
+                      "B": "Live Migration (Migração ao Vivo).",
+                      "C": "Formatação a frio.",
+                      "D": "Thermal Throttling.",
+                      "E": "Dual-BIOS."
+                    },
+                    "gabarito": "B",
+                    "explicacao": "Live Migration (como VMware vMotion ou Hyper-V Live Migration) transfere o estado da memória RAM e execução da VM pela rede enquanto ela continua rodando, permitindo manutenção no host físico sem parar os serviços."
+                  },
+                  {
+                    "id": "ati_1_4_q15",
+                    "numero": 15,
+                    "enunciado": "Sobre os níveis de arranjo de discos RAID utilizados em servidores, assinale a alternativa INCORRETA:",
+                    "alternativas": {
+                      "A": "O RAID 0 distribui os dados em faixas (striping) entre os discos para aumentar o desempenho, porém não oferece tolerância a falhas: se um disco falhar, todo o volume é perdido.",
+                      "B": "O RAID 1 realiza o espelhamento (mirroring) exato dos dados entre discos, garantindo redundância caso um disco falhe.",
+                      "C": "O RAID 5 requer no mínimo 3 discos e utiliza paridade distribuída, tolerando a falha de 1 disco sem perda de dados.",
+                      "D": "O RAID 6 utiliza dupla paridade distribuída (mínimo de 4 discos), suportando a falha simultânea de até 2 discos.",
+                      "E": "O RAID 0 é o nível mais recomendado para bancos de dados críticos que exigem máxima tolerância a falhas físicas de disco."
+                    },
+                    "gabarito": "E",
+                    "explicacao": "A alternativa E está INCORRETA justamente porque o RAID 0 NÃO oferece qualquer redundância ou tolerância a falhas; a perda de um único disco compromete todo o arranjo, sendo inadequado para dados críticos."
+                  }
+                ]
               },
               {
                 "id": "ati_1_5",
