@@ -42,10 +42,10 @@ export function RevisaoModal({
 }) {
   // Themes that actually have topics with questions
   const themes = useMemo(() => {
-    return disciplinasList
+    return (disciplinasList || [])
       .map((disc) => ({
         id: disc.id,
-        nome: disc.nome,
+        nome: disc.name || disc.nome || disc.titulo || 'Tema',
         items: (disc.items || []).filter((it) => Array.isArray(it.questoes) && it.questoes.length > 0)
       }))
       .filter((disc) => disc.items.length > 0);

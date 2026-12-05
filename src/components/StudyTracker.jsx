@@ -328,7 +328,7 @@ export function StudyTracker() {
   };
 
   const handleOpenTopicFromReview = (topicId, tab = 'conteudo') => {
-    const targetDisc = disciplinasList.find((d) => d.items.some((it) => it.id === topicId));
+    const targetDisc = disciplinesList.find((d) => d.items.some((it) => it.id === topicId));
     if (targetDisc) {
       setCollapsedGroups((prev) => ({ ...prev, [targetDisc.id]: false }));
     }
@@ -1615,7 +1615,7 @@ export function StudyTracker() {
 
       {showRevisaoModal && (
         <RevisaoModal
-          disciplinasList={disciplinasList}
+          disciplinasList={disciplinesList}
           completedTopics={completedTopics}
           userLogin={user?.login}
           onOpenTopic={handleOpenTopicFromReview}
