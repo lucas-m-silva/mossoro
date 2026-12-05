@@ -11,70 +11,118 @@ export const SUPABASE_ANON_KEY =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtueGlrZXR0dGl1a3J6dnJxaHN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3MjgwODYsImV4cCI6MjEwODMwNDA4Nn0.2zFbR2aGKi_c688G3EqbtYaAQIs3nb4dLvD04UKLVUM';
 
-export const TABLE_NAME = 'petrolina_study_progress';
+// Uses the active Supabase table in this project with an isolated key per user for Petrolina
+export const TABLE_NAME = 'mossoro_study_progress';
+const cloudKey = (username) => `petrolina_${username}`;
 
 // Single Supabase client instance
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const LOCAL_STORAGE_PREFIX = 'petrolina_study_progress_';
 const FINANCE_STORAGE_PREFIX = 'petrolina_finance_plan_';
+const SIMULADO_STORAGE_PREFIX = 'petrolina_simulado_state_v1';
+const REVISAO_STORAGE_PREFIX = 'petrolina_revisao_stats_';
 
-/**
- * SQL script needed to create the table and public access in Supabase SQL Editor
- */
-export const SUPABASE_SETUP_SQL = `-- Cole e execute este script no SQL Editor do Supabase (1 clique em Run):
-CREATE TABLE IF NOT EXISTS public.petrolina_study_progress (
+export const SUPABASE_SETUP_SQL = `-- Tabela utilizada no Supabase (já ativa em public.mossoro_study_progress):
+CREATE TABLE IF NOT EXISTS public.mossoro_study_progress (
   username text PRIMARY KEY,
   data jsonb NOT NULL,
   updated_at timestamp with time zone DEFAULT timezone('utc'::text, now())
 );
 
--- Habilitar Row Level Security (RLS)
-ALTER TABLE public.petrolina_study_progress ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.mossoro_study_progress ENABLE ROW LEVEL SECURITY;
 
--- Permitir leitura e escrita para o app
 CREATE POLICY "Acesso publico ao progresso do concurso"
-ON public.petrolina_study_progress
+ON public.mossoro_study_progress
 FOR ALL
 USING (true)
 WITH CHECK (true);
 `;
 
+async function fetchCloudRow(username) {
+  const { data, error } = await supabase
+    .from(TABLE_NAME)
+    .select('data')
+    .eq('username', cloudKey(username))
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+  return data?.data || null;
+}
+
+async function upsertCloudData(username, patch) {
+  const existingData = await fetchCloudRow(username).catch(() => ({}));
+  const mergedData = {
+    ...(existingData || {}),
+    ...patch,
+    updatedAt: new Date().toISOString()
+  };
+
+  const { error } = await supabase
+    .from(TABLE_NAME)
+    .upsert(
+      {
+        username: cloudKey(username),
+        data: mergedData,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: 'username' }
+    );
+
+  if (error) {
+    throw error;
+  }
+  return mergedData;
+}
+
 /**
- * Load Study Progress for a specific user directly from Supabase Cloud
+ * Load Study Progress for a specific user directly from Supabase Cloud.
+ * If the cloud row doesn't exist yet but browser localStorage has progress, migrates it up automatically.
  */
 export async function loadStudyProgress(username) {
+  let localCached = null;
   try {
-    const { data, error } = await supabase
-      .from(TABLE_NAME)
-      .select('data')
-      .eq('username', username)
-      .maybeSingle();
+    const cached = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}${username}`);
+    if (cached) localCached = JSON.parse(cached);
+  } catch (e) {}
 
-    if (!error && data?.data) {
+  try {
+    const cloudData = await fetchCloudRow(username);
+
+    if (cloudData) {
       const studyData = {
-        completedTopics: data.data.completedTopics || [],
-        notes: data.data.notes || {},
-        quizAnswers: data.data.quizAnswers || {},
-        updatedAt: data.data.updatedAt || new Date().toISOString()
+        completedTopics: cloudData.completedTopics || [],
+        notes: cloudData.notes || {},
+        quizAnswers: cloudData.quizAnswers || {},
+        updatedAt: cloudData.updatedAt || new Date().toISOString()
       };
-      // Optimistic browser cache
-      localStorage.setItem(`${LOCAL_STORAGE_PREFIX}${username}`, JSON.stringify(studyData));
+      try {
+        localStorage.setItem(`${LOCAL_STORAGE_PREFIX}${username}`, JSON.stringify(studyData));
+      } catch (e) {}
       return studyData;
     }
 
-    if (error) {
-      console.warn('[Supabase Cloud] Erro ao buscar progresso:', error.message);
+    // First-time cloud migration from existing localStorage
+    if (
+      localCached &&
+      ((localCached.completedTopics && localCached.completedTopics.length > 0) ||
+        Object.keys(localCached.notes || {}).length > 0 ||
+        Object.keys(localCached.quizAnswers || {}).length > 0)
+    ) {
+      await upsertCloudData(username, {
+        completedTopics: localCached.completedTopics || [],
+        notes: localCached.notes || {},
+        quizAnswers: localCached.quizAnswers || {}
+      });
+      return localCached;
     }
   } catch (err) {
-    console.warn('[Supabase Cloud] Conexão indisponível:', err);
+    console.warn('[Supabase Cloud] Erro ao buscar progresso:', err?.message || err);
   }
 
-  // Fallback to cache if cloud fails or table not yet created
-  try {
-    const cached = localStorage.getItem(`${LOCAL_STORAGE_PREFIX}${username}`);
-    if (cached) return JSON.parse(cached);
-  } catch (e) {}
+  if (localCached) return localCached;
 
   return { completedTopics: [], notes: {}, quizAnswers: {}, updatedAt: new Date().toISOString() };
 }
@@ -90,45 +138,118 @@ export async function saveStudyProgress(username, studyData) {
     updatedAt: new Date().toISOString()
   };
 
-  // Immediate optimistic local cache
   try {
     localStorage.setItem(`${LOCAL_STORAGE_PREFIX}${username}`, JSON.stringify(payload));
   } catch (e) {}
 
   try {
-    // 1. Fetch current row to preserve finance data if exists
-    const { data: existingRow } = await supabase
-      .from(TABLE_NAME)
-      .select('data')
-      .eq('username', username)
-      .maybeSingle();
-
-    const mergedData = {
-      ...(existingRow?.data || {}),
-      ...payload
-    };
-
-    // 2. Upsert to Supabase
-    const { error } = await supabase
-      .from(TABLE_NAME)
-      .upsert(
-        {
-          username,
-          data: mergedData,
-          updated_at: new Date().toISOString()
-        },
-        { onConflict: 'username' }
-      );
-
-    if (error) {
-      console.error('[Supabase Cloud] Erro ao salvar progresso:', error.message);
-      return { success: false, error: error.message };
-    }
-
+    const mergedData = await upsertCloudData(username, payload);
     return { success: true, data: mergedData };
   } catch (err) {
-    console.error('[Supabase Cloud] Erro de rede ao salvar:', err);
-    return { success: false, error: err.message };
+    console.error('[Supabase Cloud] Erro ao salvar progresso:', err?.message || err);
+    return { success: false, error: err?.message || String(err) };
+  }
+}
+
+/**
+ * Load Simulado answers from Supabase Cloud (with localStorage fallback & migration)
+ */
+export async function loadSimuladoAnswers(username) {
+  let localAnswers = {};
+  try {
+    const saved = localStorage.getItem(`${SIMULADO_STORAGE_PREFIX}_${username}`) || localStorage.getItem(SIMULADO_STORAGE_PREFIX);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      localAnswers = parsed.answers || {};
+    }
+  } catch (e) {}
+
+  if (!username) return localAnswers;
+
+  try {
+    const cloudData = await fetchCloudRow(username);
+    if (cloudData?.simuladoAnswers && Object.keys(cloudData.simuladoAnswers).length > 0) {
+      try {
+        localStorage.setItem(
+          `${SIMULADO_STORAGE_PREFIX}_${username}`,
+          JSON.stringify({ answers: cloudData.simuladoAnswers })
+        );
+      } catch (e) {}
+      return cloudData.simuladoAnswers;
+    }
+
+    if (Object.keys(localAnswers).length > 0) {
+      await upsertCloudData(username, { simuladoAnswers: localAnswers });
+    }
+  } catch (err) {
+    console.warn('[Supabase Cloud] Erro ao buscar simulados:', err?.message || err);
+  }
+
+  return localAnswers;
+}
+
+/**
+ * Save Simulado answers to Supabase Cloud
+ */
+export async function saveSimuladoAnswers(username, answers) {
+  try {
+    localStorage.setItem(
+      `${SIMULADO_STORAGE_PREFIX}_${username || 'anon'}`,
+      JSON.stringify({ answers })
+    );
+  } catch (e) {}
+
+  if (!username) return { success: false, error: 'Usuário não autenticado' };
+
+  try {
+    await upsertCloudData(username, { simuladoAnswers: answers });
+    return { success: true };
+  } catch (err) {
+    console.error('[Supabase Cloud] Erro ao salvar simulado:', err?.message || err);
+    return { success: false, error: err?.message || String(err) };
+  }
+}
+
+/**
+ * Load / Save Review history & per-topic accuracy to Supabase Cloud
+ */
+export async function loadRevisaoStats(username) {
+  let localStats = { history: [], weakTopics: {} };
+  try {
+    const saved = localStorage.getItem(`${REVISAO_STORAGE_PREFIX}${username}`);
+    if (saved) localStats = JSON.parse(saved);
+  } catch (e) {}
+
+  if (!username) return localStats;
+
+  try {
+    const cloudData = await fetchCloudRow(username);
+    if (cloudData?.revisaoStats) {
+      try {
+        localStorage.setItem(`${REVISAO_STORAGE_PREFIX}${username}`, JSON.stringify(cloudData.revisaoStats));
+      } catch (e) {}
+      return cloudData.revisaoStats;
+    }
+  } catch (err) {
+    console.warn('[Supabase Cloud] Erro ao buscar histórico de revisão:', err?.message || err);
+  }
+
+  return localStats;
+}
+
+export async function saveRevisaoStats(username, revisaoStats) {
+  try {
+    localStorage.setItem(`${REVISAO_STORAGE_PREFIX}${username || 'anon'}`, JSON.stringify(revisaoStats));
+  } catch (e) {}
+
+  if (!username) return { success: false, error: 'Usuário não autenticado' };
+
+  try {
+    await upsertCloudData(username, { revisaoStats });
+    return { success: true };
+  } catch (err) {
+    console.error('[Supabase Cloud] Erro ao salvar revisão:', err?.message || err);
+    return { success: false, error: err?.message || String(err) };
   }
 }
 
@@ -137,29 +258,20 @@ export async function saveStudyProgress(username, studyData) {
  */
 export async function loadFinancePlan(username) {
   try {
-    const { data, error } = await supabase
-      .from(TABLE_NAME)
-      .select('data')
-      .eq('username', username)
-      .maybeSingle();
+    const cloudData = await fetchCloudRow(username);
 
-    if (!error && data?.data?.finance) {
-      const fin = { ...data.data.finance };
+    if (cloudData?.finance) {
+      const fin = { ...cloudData.finance };
       if (!fin.roundTripDistanceKm) {
         fin.roundTripDistanceKm = 1274;
       }
       localStorage.setItem(`${FINANCE_STORAGE_PREFIX}${username}`, JSON.stringify(fin));
       return fin;
     }
-
-    if (error) {
-      console.warn('[Supabase Cloud] Erro ao buscar financeiro:', error.message);
-    }
   } catch (err) {
-    console.warn('[Supabase Cloud] Falha de conexão:', err);
+    console.warn('[Supabase Cloud] Erro ao buscar financeiro:', err?.message || err);
   }
 
-  // Fallback to cache if cloud fails or table not yet created
   try {
     const cached = localStorage.getItem(`${FINANCE_STORAGE_PREFIX}${username}`);
     if (cached) {
@@ -180,50 +292,19 @@ export async function loadFinancePlan(username) {
  * Save Financial Plan for travel directly to Supabase Cloud
  */
 export async function saveFinancePlan(username, financeData) {
-  // Immediate optimistic local cache
   try {
     localStorage.setItem(`${FINANCE_STORAGE_PREFIX}${username}`, JSON.stringify(financeData));
   } catch (e) {}
 
   try {
-    // 1. Fetch current row to preserve study progress
-    const { data: existingRow } = await supabase
-      .from(TABLE_NAME)
-      .select('data')
-      .eq('username', username)
-      .maybeSingle();
-
-    const mergedData = {
-      ...(existingRow?.data || {}),
-      finance: financeData,
-      updatedAt: new Date().toISOString()
-    };
-
-    // 2. Upsert to Supabase
-    const { error } = await supabase
-      .from(TABLE_NAME)
-      .upsert(
-        {
-          username,
-          data: mergedData,
-          updated_at: new Date().toISOString()
-        },
-        { onConflict: 'username' }
-      );
-
-    if (error) {
-      console.error('[Supabase Cloud] Erro ao salvar financeiro:', error.message);
-      return { success: false, error: error.message };
-    }
-
+    await upsertCloudData(username, { finance: financeData });
     return { success: true };
   } catch (err) {
-    console.error('[Supabase Cloud] Erro de rede ao salvar financeiro:', err);
-    return { success: false, error: err.message };
+    console.error('[Supabase Cloud] Erro ao salvar financeiro:', err?.message || err);
+    return { success: false, error: err?.message || String(err) };
   }
 }
 
-// Backward compatibility helper if needed
 export function getCloudConfig() {
   return {
     provider: 'supabase',

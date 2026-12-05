@@ -5,6 +5,7 @@ import { loadStudyProgress, saveStudyProgress } from '../services/db';
 import syllabusData from '../data/conteudo_programatico.json';
 import { TopicMediaPanel } from './TopicMediaPanel';
 import { SimuladoModal } from './SimuladoModal';
+import { RevisaoModal } from './RevisaoModal';
 import {
   CheckSquare,
   Square,
@@ -50,6 +51,7 @@ export function StudyTracker() {
   // Expand/collapse state for discipline groups
   const [collapsedGroups, setCollapsedGroups] = useState({});
   const [simuladoMode, setSimuladoMode] = useState(null); // null | 'caderno_1' | 'caderno_2' | 'caderno_3' | 'embaralhada'
+  const [showRevisaoModal, setShowRevisaoModal] = useState(false);
 
   // Roles available for current user
   const allowedRoles = useMemo(() => {
@@ -85,6 +87,22 @@ export function StudyTracker() {
     return () => { isMounted = false; };
   }, [user]);
 
+  const persistStudy = (nextCompleted, nextNotes, nextQuizAnswers, delay = 2000) => {
+    setSyncStatus('saving');
+    saveStudyProgress(user.login, {
+      completedTopics: nextCompleted,
+      notes: nextNotes,
+      quizAnswers: nextQuizAnswers
+    }).then((res) => {
+      if (res?.success) {
+        setSyncStatus('saved');
+        setTimeout(() => setSyncStatus('idle'), delay);
+      } else {
+        setSyncStatus('error');
+      }
+    });
+  };
+
   // Toggle single topic
   const toggleTopic = (topicId) => {
     const isCompleted = completedTopics.includes(topicId);
@@ -95,13 +113,7 @@ export function StudyTracker() {
       next = [...completedTopics, topicId];
     }
     setCompletedTopics(next);
-
-    // Save with status indicator
-    setSyncStatus('saving');
-    saveStudyProgress(user.login, { completedTopics: next, notes, quizAnswers }).then(() => {
-      setSyncStatus('saved');
-      setTimeout(() => setSyncStatus('idle'), 2000);
-    });
+    persistStudy(next, notes, quizAnswers, 2000);
   };
 
   // Toggle Media / Quiz Panel for a topic
@@ -117,12 +129,7 @@ export function StudyTracker() {
   const handleAnswerQuiz = (questionId, option) => {
     const nextAnswers = { ...quizAnswers, [questionId]: option };
     setQuizAnswers(nextAnswers);
-
-    setSyncStatus('saving');
-    saveStudyProgress(user.login, { completedTopics, notes, quizAnswers: nextAnswers }).then(() => {
-      setSyncStatus('saved');
-      setTimeout(() => setSyncStatus('idle'), 1500);
-    });
+    persistStudy(completedTopics, notes, nextAnswers, 1500);
   };
 
   // Reset quiz for a specific topic
@@ -134,12 +141,7 @@ export function StudyTracker() {
       }
     });
     setQuizAnswers(nextAnswers);
-
-    setSyncStatus('saving');
-    saveStudyProgress(user.login, { completedTopics, notes, quizAnswers: nextAnswers }).then(() => {
-      setSyncStatus('saved');
-      setTimeout(() => setSyncStatus('idle'), 1500);
-    });
+    persistStudy(completedTopics, notes, nextAnswers, 1500);
   };
 
   // Toggle group collapse (disciplines start closed by default)
@@ -292,12 +294,7 @@ export function StudyTracker() {
       next = completedTopics.filter(id => !itemIds.includes(id));
     }
     setCompletedTopics(next);
-
-    setSyncStatus('saving');
-    saveStudyProgress(user.login, { completedTopics: next, notes, quizAnswers }).then(() => {
-      setSyncStatus('saved');
-      setTimeout(() => setSyncStatus('idle'), 2000);
-    });
+    persistStudy(next, notes, quizAnswers, 2000);
   };
 
   // Toggle inline note box
@@ -313,12 +310,7 @@ export function StudyTracker() {
   const handleInlineNoteChange = (topicId, text) => {
     const nextNotes = { ...notes, [topicId]: text };
     setNotes(nextNotes);
-
-    setSyncStatus('saving');
-    saveStudyProgress(user.login, { completedTopics, notes: nextNotes, quizAnswers }).then(() => {
-      setSyncStatus('saved');
-      setTimeout(() => setSyncStatus('idle'), 1500);
-    });
+    persistStudy(completedTopics, nextNotes, quizAnswers, 1500);
   };
 
   // Open Fullscreen Modal via Portal
@@ -332,12 +324,17 @@ export function StudyTracker() {
     const nextNotes = { ...notes, [activeNoteModal.id]: tempNoteText };
     setNotes(nextNotes);
     setActiveNoteModal(null);
+    persistStudy(completedTopics, nextNotes, quizAnswers, 2000);
+  };
 
-    setSyncStatus('saving');
-    saveStudyProgress(user.login, { completedTopics, notes: nextNotes, quizAnswers }).then(() => {
-      setSyncStatus('saved');
-      setTimeout(() => setSyncStatus('idle'), 2000);
-    });
+  const handleOpenTopicFromReview = (topicId, tab = 'conteudo') => {
+    const targetDisc = disciplinasList.find((d) => d.items.some((it) => it.id === topicId));
+    if (targetDisc) {
+      setCollapsedGroups((prev) => ({ ...prev, [targetDisc.id]: false }));
+    }
+    setFilterMode('all');
+    setSearchQuery('');
+    setExpandedMediaTopic({ topicId, tab });
   };
 
   return (
@@ -356,11 +353,41 @@ export function StudyTracker() {
             {syncStatus === 'saved' && (
               <span className="badge badge-success">Sincronizado (Supabase)</span>
             )}
+            {syncStatus === 'error' && (
+              <span className="badge badge-warning">Offline — salvo localmente</span>
+            )}
           </div>
           <p className="tracker-sub">
             Conteúdo oficial extraído diretamente do Edital nº 01/2026 (IDECAN) — Câmara de Petrolina/PE.
             {user?.roleNames?.length ? ` Cargo(s): ${user.roleNames.join(' • ')}.` : ''}
           </p>
+        </div>
+
+        {/* Revisão Inteligente (Assuntos Estudados por Tema) */}
+        <div className="revisao-cta-card">
+          <div className="simulado-cta-info">
+            <div className="simulado-cta-badge-row">
+              <span className="badge badge-primary">Revisão por Temas</span>
+              <span className="badge badge-success">{completedTopics.length} Assunto(s) Estudado(s)</span>
+            </div>
+            <h3 className="simulado-cta-title">
+              <Shuffle size={18} className="text-brand" />
+              <span>Revisão Embaralhada dos Assuntos Estudados</span>
+            </h3>
+            <p>
+              Todos os assuntos que você já marcou como estudados vêm pré-selecionados por tema (você pode desmarcar ou incluir outros). A cada rodada as questões são embaralhadas em uma nova ordem e, ao final, mostra o que você acertou, errou e o que precisa reestudar.
+            </p>
+          </div>
+          <div className="simulado-cta-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowRevisaoModal(true)}
+            >
+              <Shuffle size={17} />
+              <span>Abrir Revisão</span>
+            </button>
+          </div>
         </div>
 
         {/* Simulador Oficial IDECAN - Testar Conhecimento (Analista de TI) */}
@@ -1559,6 +1586,18 @@ export function StudyTracker() {
           flex-wrap: wrap;
         }
 
+        .revisao-cta-card {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1.25rem;
+          padding: 1rem 1.2rem;
+          border-radius: var(--radius-md);
+          background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(37, 99, 235, 0.08));
+          border: 1px solid rgba(16, 185, 129, 0.35);
+          flex-wrap: wrap;
+        }
+
         @media (max-width: 768px) {
           .simulado-cta-actions {
             width: 100%;
@@ -1571,6 +1610,16 @@ export function StudyTracker() {
         <SimuladoModal
           initialMode={simuladoMode}
           onClose={() => setSimuladoMode(null)}
+        />
+      )}
+
+      {showRevisaoModal && (
+        <RevisaoModal
+          disciplinasList={disciplinasList}
+          completedTopics={completedTopics}
+          userLogin={user?.login}
+          onOpenTopic={handleOpenTopicFromReview}
+          onClose={() => setShowRevisaoModal(false)}
         />
       )}
     </div>

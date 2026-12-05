@@ -1,6 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import simuladosData from '../data/simulados_idecan.json';
+import { useAuth } from '../context/AuthContext';
+import { loadSimuladoAnswers, saveSimuladoAnswers } from '../services/db';
 import {
   X,
   Shuffle,
@@ -79,6 +81,7 @@ function buildShuffledExam() {
 }
 
 export function SimuladoModal({ initialMode = 'caderno_1', onClose }) {
+  const { user } = useAuth();
   const provasFixas = simuladosData.provas;
   const distMeta = simuladosData.meta.distribuicao;
 
@@ -89,16 +92,19 @@ export function SimuladoModal({ initialMode = 'caderno_1', onClose }) {
     return provasFixas.find(p => p.id === initialMode) || provasFixas[0];
   });
 
-  const [answers, setAnswers] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return parsed.answers || {};
+  const [answers, setAnswers] = useState({});
+  const [cloudLoaded, setCloudLoaded] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    loadSimuladoAnswers(user?.login).then((loaded) => {
+      if (mounted) {
+        setAnswers(loaded || {});
+        setCloudLoaded(true);
       }
-    } catch (e) { }
-    return {};
-  });
+    });
+    return () => { mounted = false; };
+  }, [user?.login]);
 
   const [viewMode, setViewMode] = useState('single'); // 'single' | 'list' | 'report'
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -108,12 +114,11 @@ export function SimuladoModal({ initialMode = 'caderno_1', onClose }) {
 
   const examAnswers = answers[activeExam.id] || {};
 
-  // Persist answers locally
+  // Persist answers to Supabase Cloud + localStorage after initial load
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers }));
-    } catch (e) { }
-  }, [answers]);
+    if (!cloudLoaded) return;
+    saveSimuladoAnswers(user?.login, answers);
+  }, [answers, cloudLoaded, user?.login]);
 
   // Close with Escape key
   useEffect(() => {
